@@ -1,39 +1,78 @@
 export const PROJECTS = [
   {
+    slug: 'mathematically-alive',
+    title: 'Mathematically Alive',
+    kind: 'Web app',
+    status: 'In development',
+    stack: 'Next.js, React, and TypeScript',
+    hook: 'Is your team still alive?',
+    iconClass: 'navy pad',
+    inlineSvg: 'mathematically-alive',
+    github: 'https://github.com/McMeans/mathematically-alive',
+    desc: [
+      'Pick any of the 138 FBS football teams across all 10 conferences and see what has to happen for it to reach its conference championship game and the College Football Playoff. Simulate out the rest of the season across 20,000 runs to see projected team rankings and the playoff field, prove clinches and eliminations from exact conference tiebreakers, and lock in any result to update every number. Currently in development, with 24-team playoff support underway for the 2027 season.',
+    ],
+  },
+  {
+    slug: 'jogspin',
+    title: 'Jogspin',
+    kind: 'Mac app',
+    status: 'In development',
+    stack: 'Swift',
+    hook: 'Spin the record. Get your hot cues.',
+    iconClass: '',
+    src: '/images/project-experience/jogspin.png',
+    imgW: 256,
+    imgH: 256,
+    desc: [
+      'A Mac app that turns the section markers in a Logic bounce into named Rekordbox hot cues and a beatgrid. Spin a virtual record in the window, or hold Option while dragging a file from Finder, to export a library file with a report of what was kept. Currently in development.',
+    ],
+  },
+  {
     slug: 'top8s',
     title: 'Charlottesville Top8s',
-    image: '/images/project-experience/top8s.png',
-    mono: false,
-    action: { href: '/top8s', label: 'Visit' },
+    kind: 'Web app',
+    status: 'Live',
+    stack: 'Django, Pillow, and SQLite',
+    hook: 'Your bracket’s Top 8, ready to post.',
+    iconClass: 'light-tile pad',
+    src: '/images/project-experience/top8s.png',
+    imgW: 585,
+    imgH: 585,
+    action: { label: 'Make a graphic', href: 'https://charlottesville-top8s.fly.dev/' },
     github: 'https://github.com/McMeans/charlottesville-top8s',
-    description: (
-      <>
-        Built for the Charlottesville Super Smash Brothers Community and club at UVA,
-        this website generates Top 8 graphics for tournament results inputted by the user.
-        Users are able to display each player's name, X/Twitter handle, primary character,
-        and secondary characters, with the ability to upload a custom photo if desired.
-        Templates were designed for each of the weekly tournaments in the area. This
-        program was built using the Django framework and Pillow. Published June 2024.
-      </>
-    ),
+    desc: [
+      'Built for the Charlottesville Super Smash Brothers community and club at UVA, this web app generates ready-to-post Top 8 graphics from tournament results. Players can enter names, X/Twitter handles, primary and secondary characters, and custom photos across templates designed for each local weekly tournament.',
+    ],
   },
   {
     slug: 'loggd',
     title: 'Loggd',
-    image: '/images/project-experience/loggd.png',
-    mono: true,
-    action: { href: '/loggd-redirect', label: 'Download' },
+    kind: 'Browser extension',
+    status: 'Live',
+    stack: 'JavaScript, HTML, and CSS',
+    hook: 'Type a movie. Land on its page.',
+    iconClass: 'forest pad',
+    src: '/images/project-experience/loggd.png',
+    imgW: 128,
+    imgH: 128,
+    action: {
+      label: 'Add to Chromium',
+      href: 'https://chromewebstore.google.com/detail/loggd/ecbepjhmbpkgmdejfekkmpoeijkcophm',
+    },
+    secondaryAction: {
+      label: 'Add to Firefox',
+      href: 'https://addons.mozilla.org/en-US/firefox/addon/loggd/',
+    },
     github: 'https://github.com/McMeans/loggd',
-    description: (
-      <>
-        This web extension redirects the user to the page of the movie they input.
-        They have the ability to navigate to either the Letterboxd, IMDb, TMDB, Rotten Tomatoes, or
-        Metacritic page for their movie. I constructed the frontend of this project and prompt-engineered
-        the initial backend with GPT 3.5. Any instance of maintenance has been handled by me. Compatible
-        with <a href="https://en.wikipedia.org/wiki/Chromium_(web_browser)#Browsers_based_on_Chromium"
-          target="_blank" rel="noopener noreferrer">Chromium-based browsers</a> and Firefox. Published
-        August 2023; last updated June 2024.
-      </>
-    ),
+    // Rich text segments: strings, or { text, href } links.
+    desc: [
+      'A browser extension that sends you straight to any movie on Letterboxd, IMDb, TMDB, Rotten Tomatoes, or Metacritic from one quick search. Built with vanilla JavaScript, HTML, and CSS for ',
+      {
+        text: 'Chromium-based browsers',
+        href: 'https://en.wikipedia.org/wiki/Chromium_(web_browser)#Browsers_based_on_Chromium',
+      },
+      ' and Firefox.',
+    ],
   },
 ];

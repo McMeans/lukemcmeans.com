@@ -1,27 +1,41 @@
 export const EDUCATION = {
-  image: '/images/project-experience/uva.png',
-  width: 30 * (1587 / 384),
-  height: 30,
-  title: "Bachelor's in Computer Science",
-  minor: 'Data Science Minor',
-  date: '08/2022 - 12/2025',
-  tasks: [
-    '3.66 GPA',
-    "Dean's List: F25, S25, F24, S23",
-    'Developer and Graphic Designer for the Super Smash Brothers Club',
-    'Member of the Association for Computing Machinery and Claude Builders Club',
-  ],
-  coursework: [
-    'CS 3240 - Software Engineering',
-    'CS 3140 - Software Development Essentials',
-    'CS 4170 - Artificial Intelligence',
-    'CS 4260 - Internet Scale Applications',
-    'CS 3100 - Data Structures and Algorithms 2',
-    'CS 3120 - Discrete Mathematics and Theory 2',
-    'CS 3130 - Computer Systems and Organization 2',
-    'DS 3001 - Foundations of Machine Learning',
-    'DS 2002 - Data Science Systems',
-    'MATH 3351 - Elementary Linear Algebra',
-    'MATH 2310 - Multivariable Calculus',
+  school: 'University of Virginia',
+  logo: { src: '/images/project-experience/uva.png', width: 372, height: 90 },
+  degree: 'Bachelor’s in Computer Science',
+  meta: 'Data Science Minor · 08/2022 - 12/2025',
+  highlights: [
+    { text: '3.66 GPA', nums: true },
+    { text: 'Dean’s List: F25, S25, F24, S23' },
+    { text: 'Developer and Graphic Designer for the Super Smash Brothers Club' },
+    { text: 'Member of the Association for Computing Machinery and Claude Builders Club' },
   ],
 };
+
+export const COURSE_GROUPS = [
+  {
+    group: 'Software & Systems',
+    items: [
+      { code: 'CS 3240', name: 'Software Engineering' },
+      { code: 'CS 3140', name: 'Software Development Essentials' },
+      { code: 'CS 4260', name: 'Internet Scale Applications' },
+      { code: 'CS 3130', name: 'Computer Systems and Organization 2' },
+    ],
+  },
+  {
+    group: 'AI & Data Science',
+    items: [
+      { code: 'CS 4170', name: 'Artificial Intelligence' },
+      { code: 'DS 3001', name: 'Foundations of Machine Learning' },
+      { code: 'DS 2002', name: 'Data Science Systems' },
+    ],
+  },
+  {
+    group: 'Algorithms & Mathematics',
+    items: [
+      { code: 'CS 3100', name: 'Data Structures and Algorithms 2' },
+      { code: 'CS 3120', name: 'Discrete Mathematics and Theory 2' },
+      { code: 'MATH 3351', name: 'Elementary Linear Algebra' },
+      { code: 'MATH 2310', name: 'Multivariable Calculus' },
+    ],
+  },
+];

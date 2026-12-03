@@ -1,11 +1,17 @@
-export const TAGLINE = 'Ambitious about building. Careful about doing it well.';
+export const IDENTITY = {
+  name: 'Luke McMeans',
+  role: 'Software Engineer at Timmons Group',
+  tagline: 'Ambitious about building. Careful about doing it well.',
+};
 
-export const SUMMARY = `Strong foundation in software development, user experience, and practical AI-assisted work. Committed to providing 
-        detail-driven work while staying efficient and accurate. Proven history of leading development across projects. 
-        Creative and ambitious when inspiration hits, and always looking for a better way to build.`;
-
-export const SOCIALS = [
-  { href: 'mailto:elukemcmeans@gmail.com', src: '/images/socials/mail.png', label: 'Email' },
-  { href: 'https://www.linkedin.com/in/luke-mcmeans/', src: '/images/socials/linkedin.png', label: 'LinkedIn' },
-  { href: 'https://github.com/McMeans', src: '/images/socials/github.png', label: 'GitHub' },
+export const NAV_ITEMS = [
+  { key: 'home', label: 'Home', href: '/' },
+  { key: 'projects', label: 'Projects', href: '/projects' },
+  { key: 'experience', label: 'Experience', href: '/experience' },
+  { key: 'education', label: 'Education', href: '/education' },
+  { key: 'about', label: 'About', href: '/about' },
+  { key: 'contact', label: 'Contact', href: '/contact' },
+  { key: 'resume', label: 'Resume', href: '/resume' },
 ];
+
+export const MORE_KEYS = ['experience', 'education', 'about', 'contact'];

@@ -1,46 +1,71 @@
-import Image from 'next/image';
-import PageTransition from '../../../components/PageTransition';
-import { PROJECTS } from '../../../content/projects.js';
+import ProjectIcon from '../../../components/ProjectIcon';
+import { ArrowNE, GitHubIcon } from '../../../components/Icon';
+import { PROJECTS } from '../../../content/projects';
 
-export const metadata = {
-  title: 'Projects - Luke McMeans',
-};
+export const metadata = { title: 'Projects | Luke McMeans' };
+
+function Desc({ parts }) {
+  return parts.map((part, i) =>
+    typeof part === 'string' ? (
+      part
+    ) : (
+      <a key={i} href={part.href} target="_blank" rel="noopener noreferrer">
+        {part.text}
+      </a>
+    )
+  );
+}
 
 export default function ProjectsPage() {
   return (
-    <PageTransition>
-      {PROJECTS.map((project, index) => (
-        <div key={project.slug} className={`activity-tab ${project.slug}`}>
-          <div className="activity-title">
-            <Image
-              className={`project-image${project.mono ? ' mono-logo' : ''}`}
-              src={project.image}
-              width={40}
-              height={40}
-              alt=""
-              priority={index === 0}
-            />
-            <p>{project.title}</p>
-          </div>
-          <span className="description">
-            {project.description}
-          </span>
-          <div className="home-actions">
-            <a className="glass-btn home-resume" href={project.action.href} target="_blank" rel="noopener noreferrer">{project.action.label}</a>
-            <div className="socials">
-              <a href={project.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub">
-                <Image
-                  className="social-index"
-                  src="/images/socials/github.png"
-                  width={30}
-                  height={30}
-                  alt=""
-                />
-              </a>
+    <>
+      <h1 className="page-h1" tabIndex={-1}>
+        Projects
+      </h1>
+      {PROJECTS.map((p) => (
+        <section className="clay-section" id={`proj-${p.slug}`} key={p.slug}>
+          <div className="project-entry">
+            <div>
+              <ProjectIcon project={p} size="lg" />
+            </div>
+            <div>
+              <div className="project-head">
+                <h2 className="project-title">{p.title}</h2>
+                <span className="section-meta" style={{ margin: 0 }}>
+                  {p.kind} &middot; {p.status}
+                </span>
+              </div>
+              <p className="project-hook">{p.hook}</p>
+              <p className="clay-prose" style={{ marginBottom: 0 }}>
+                <Desc parts={p.desc} />
+              </p>
+              <p className="project-stack">Built with {p.stack}</p>
+              {(p.action || p.secondaryAction || p.github) && (
+                <div className="actions-row">
+                  {p.action && (
+                    <a className="btn-primary" href={p.action.href} target="_blank" rel="noopener">
+                      <span>{p.action.label}</span>
+                      <ArrowNE />
+                    </a>
+                  )}
+                  {p.secondaryAction && (
+                    <a className="btn-secondary" href={p.secondaryAction.href} target="_blank" rel="noopener">
+                      <span>{p.secondaryAction.label}</span>
+                      <ArrowNE />
+                    </a>
+                  )}
+                  {p.github && (
+                    <a className="text-link" href={p.github} target="_blank" rel="noopener" aria-label={`GitHub repository for ${p.title}`}>
+                      <GitHubIcon />
+                      <span>GitHub</span>
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           </div>
-        </div>
+        </section>
       ))}
-    </PageTransition>
+    </>
   );
 }
