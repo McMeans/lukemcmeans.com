@@ -3,16 +3,23 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { getBackdropEngines } from '../lib/backdrops';
 import {
-  ALL_OPTION_KEYS,
   DEFAULT_PREFS,
   OPTION_FONTS,
   PICKER_SPECIMEN_FONTS,
+  SECRET_OPTIONS,
+  availableKeys,
   eligiblePool,
   getOptionMeta,
+  isAvailable,
   pickRandomOption,
   recordLastOption,
+  saveUnlocked,
   savePrefs,
+  REGULAR_OPTION_KEYS,
 } from '../lib/theme';
+
+const LM_DRAW_MS = 760;
+const UNLOCK_TAG_MS = 5000;
 
 const AppearanceContext = createContext(null);
 
@@ -47,7 +54,17 @@ export default function AppearanceProvider({ children }) {
   const [prefs, setPrefs] = useState(DEFAULT_PREFS);
   const [reduceMotion, setReduceMotion] = useState(false);
   const [toast, setToast] = useState({ msg: '', on: false });
+  const [unlocked, setUnlocked] = useState([]);
+  const [unlockTag, setUnlockTag] = useState({ text: '', shown: false, on: false });
   const toastTimer = useRef(0);
+  const unlockTagTimer = useRef(0);
+  const unlockedRef = useRef(unlocked);
+  unlockedRef.current = unlocked;
+  const optionRef = useRef(option);
+  optionRef.current = option;
+  // Regular themes visited during this page session (no storage: a refresh resets it).
+  const sessionSeen = useRef(new Set());
+  if (ready && option) sessionSeen.current.add(option);
   const specimenLoaded = useRef(false);
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
@@ -64,6 +81,17 @@ export default function AppearanceProvider({ children }) {
     savePrefs(next);
   }, []);
 
+  // "AFTERTHOUGHT UNLOCKED": fades in beside the Appearance button, holds, fades out.
+  const showUnlockTag = useCallback((key) => {
+    clearTimeout(unlockTagTimer.current);
+    setUnlockTag({ text: `${getOptionMeta(key).label} unlocked`, shown: true, on: false });
+    requestAnimationFrame(() => requestAnimationFrame(() => setUnlockTag((t) => ({ ...t, on: true }))));
+    unlockTagTimer.current = setTimeout(() => {
+      setUnlockTag((t) => ({ ...t, on: false }));
+      unlockTagTimer.current = setTimeout(() => setUnlockTag((t) => ({ ...t, shown: false })), 600);
+    }, UNLOCK_TAG_MS);
+  }, []);
+
   // Adopt boot-resolved state once.
   useEffect(() => {
     const boot = window.__LM_BOOT;
@@ -71,12 +99,17 @@ export default function AppearanceProvider({ children }) {
     setOptionState(boot?.option || root.getAttribute('data-option') || 'glass');
     setTheme(boot?.theme || root.getAttribute('data-theme') || 'light');
     if (boot?.prefs) {
-      prefsRef.current = boot.prefs;
-      setPrefs(boot.prefs);
+      prefsRef.current = { ...DEFAULT_PREFS, ...boot.prefs };
+      setPrefs(prefsRef.current);
+    }
+    if (Array.isArray(boot?.unlocked)) {
+      unlockedRef.current = boot.unlocked;
+      setUnlocked(boot.unlocked);
     }
     setReduceMotion(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
     setReady(true);
-  }, []);
+    if (boot?.unlockedViaUrl) showUnlockTag(boot.unlockedViaUrl);
+  }, [showUnlockTag]);
 
   // Reflect option/theme on <html> after state changes.
   useEffect(() => {
@@ -84,8 +117,9 @@ export default function AppearanceProvider({ children }) {
     const root = document.documentElement;
     root.setAttribute('data-option', option);
     root.setAttribute('data-theme', theme);
+    root.setAttribute('data-fx', prefs.fx ? 'on' : 'off');
     applyFontSheet(option);
-  }, [ready, option, theme]);
+  }, [ready, option, theme, prefs.fx]);
 
   // Drive procedural backdrops.
   useEffect(() => {
@@ -96,11 +130,12 @@ export default function AppearanceProvider({ children }) {
       engines.ambientWaveEngine.sync(option === 'glass', theme, !reduceMotion);
       engines.aeroScenicEngine.sync(option === 'aero', theme, !reduceMotion);
       engines.surfaceTextureEngine.sync(option, theme);
+      engines.crtOverlayEngine.sync(option === 'mac' && prefs.fx, theme);
     };
     sync();
     document.addEventListener('visibilitychange', sync);
     return () => document.removeEventListener('visibilitychange', sync);
-  }, [ready, option, theme, reduceMotion]);
+  }, [ready, option, theme, reduceMotion, prefs.fx]);
 
   // Live system color scheme + reduced motion.
   useEffect(() => {
@@ -120,7 +155,9 @@ export default function AppearanceProvider({ children }) {
 
   const setOption = useCallback(
     (opt) => {
-      if (!ALL_OPTION_KEYS.includes(opt)) return;
+      if (!isAvailable(opt, unlockedRef.current)) return;
+      optionRef.current = opt;
+      sessionSeen.current.add(opt);
       setOptionState(opt);
       recordLastOption(opt);
       const p = prefsRef.current;
@@ -129,11 +166,63 @@ export default function AppearanceProvider({ children }) {
     [updatePrefs]
   );
 
+  const lockedSecret = useCallback(
+    () => SECRET_OPTIONS.find((k) => !unlockedRef.current.includes(k)) || null,
+    []
+  );
+
+  // While a secret is locked, Shuffle prefers themes not yet seen, so a full
+  // pass through the regular themes takes exactly one press per theme.
   const shuffle = useCallback(() => {
-    const next = pickRandomOption(prefsRef.current.hidden, option);
+    const prev = optionRef.current;
+    const { hidden } = prefsRef.current;
+    let next = null;
+    if (lockedSecret()) {
+      const seen = sessionSeen.current;
+      const fresh = eligiblePool(hidden, unlockedRef.current).filter((k) => k !== prev && !seen.has(k));
+      if (fresh.length) next = fresh[Math.floor(Math.random() * fresh.length)];
+    }
+    if (!next) next = pickRandomOption(hidden, unlockedRef.current, prev);
     setOption(next);
     say(`Switched to ${getOptionMeta(next).label}`);
-  }, [option, setOption, say]);
+  }, [lockedSecret, setOption, say]);
+
+  const unlockOption = useCallback(
+    (key, { open = true } = {}) => {
+      if (!SECRET_OPTIONS.includes(key)) return;
+      const list = unlockedRef.current.includes(key) ? unlockedRef.current : [...unlockedRef.current, key];
+      unlockedRef.current = list;
+      setUnlocked(list);
+      saveUnlocked(list);
+      const p = prefsRef.current;
+      if (p.hidden.includes(key)) updatePrefs({ ...p, hidden: p.hidden.filter((k) => k !== key) });
+      if (open) setOption(key);
+    },
+    [setOption, updatePrefs]
+  );
+
+  // Logo click: after a full Shuffle pass, the first click unlocks the secret.
+  const onLogoClick = useCallback(() => {
+    const secret = lockedSecret();
+    if (!secret || !REGULAR_OPTION_KEYS.every((k) => sessionSeen.current.has(k))) return;
+    // Let the lm draw-on finish, then show the sticker; stay on the current theme.
+    clearTimeout(unlockTagTimer.current);
+    unlockTagTimer.current = setTimeout(() => {
+      unlockOption(secret, { open: false });
+      showUnlockTag(secret);
+    }, LM_DRAW_MS);
+  }, [lockedSecret, unlockOption, showUnlockTag]);
+
+  const setFx = useCallback(
+    (on) => {
+      const p = prefsRef.current;
+      if (p.fx === on) return;
+      updatePrefs({ ...p, fx: on });
+      const label = optionRef.current === 'wii' ? 'TV blur' : 'CRT effect';
+      say(`${label} ${on ? 'on' : 'off'}`);
+    },
+    [updatePrefs, say]
+  );
 
   const setThemeMode = useCallback(
     (mode) => {
@@ -153,12 +242,9 @@ export default function AppearanceProvider({ children }) {
         say(`Always showing ${getOptionMeta(option).label} on refresh`);
       } else {
         updatePrefs({ ...p, refreshMode: 'random', pinned: null });
-        const len = eligiblePool(p.hidden).length;
-        say(
-          len === ALL_OPTION_KEYS.length
-            ? `Random across all ${len} themes`
-            : `Random across ${len} of ${ALL_OPTION_KEYS.length} themes`
-        );
+        const len = eligiblePool(p.hidden, unlockedRef.current).length;
+        const total = availableKeys(unlockedRef.current).length;
+        say(len === total ? `Random across all ${len} themes` : `Random across ${len} of ${total} themes`);
       }
     },
     [option, updatePrefs, say]
@@ -167,21 +253,21 @@ export default function AppearanceProvider({ children }) {
   const toggleHidden = useCallback(
     (opt) => {
       const p = prefsRef.current;
-      if (!ALL_OPTION_KEYS.includes(opt) || p.refreshMode === 'keep') return;
+      if (!isAvailable(opt, unlockedRef.current) || p.refreshMode === 'keep') return;
       const label = getOptionMeta(opt).label;
       if (p.hidden.includes(opt)) {
         updatePrefs({ ...p, hidden: p.hidden.filter((k) => k !== opt) });
         say(`${label} back in rotation`);
         return;
       }
-      const remaining = ALL_OPTION_KEYS.filter((k) => k !== opt && !p.hidden.includes(k));
+      const remaining = availableKeys(unlockedRef.current).filter((k) => k !== opt && !p.hidden.includes(k));
       if (!remaining.length) {
         say('Keep at least one theme in rotation');
         return;
       }
       const hidden = [...p.hidden, opt];
       updatePrefs({ ...p, hidden });
-      if (option === opt) setOption(pickRandomOption(hidden, opt));
+      if (option === opt) setOption(pickRandomOption(hidden, unlockedRef.current, opt));
       say(`Skipping ${label} on refresh`);
     },
     [option, setOption, updatePrefs, say]
@@ -189,7 +275,7 @@ export default function AppearanceProvider({ children }) {
 
   const resetRotation = useCallback(() => {
     updatePrefs({ ...prefsRef.current, refreshMode: 'random', pinned: null, hidden: [] });
-    say(`Rotation reset to all ${ALL_OPTION_KEYS.length} themes`);
+    say(`Rotation reset to all ${availableKeys(unlockedRef.current).length} themes`);
   }, [updatePrefs, say]);
 
   const ensureSpecimenFonts = useCallback(() => {
@@ -208,6 +294,10 @@ export default function AppearanceProvider({ children }) {
     theme,
     prefs,
     reduceMotion,
+    unlocked,
+    unlockTag,
+    onLogoClick,
+    setFx,
     say,
     setOption,
     shuffle,

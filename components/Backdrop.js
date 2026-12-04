@@ -1,6 +1,7 @@
 /* Fixed backdrop layers; ids are bound by lib/backdrops.js engines. */
 export default function Backdrop() {
   return (
+    <>
     <div className="ambient-root" id="ambient-root" aria-hidden="true">
       <div className="chromatic-waves" id="chromatic-waves">
         <canvas id="chromatic-canvas" />
@@ -12,5 +13,7 @@ export default function Backdrop() {
         <canvas id="texture-canvas" />
       </div>
     </div>
+    <canvas className="crt-overlay" id="crt-overlay" aria-hidden="true" />
+    </>
   );
 }

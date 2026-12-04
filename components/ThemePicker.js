@@ -3,23 +3,25 @@
 import { useEffect, useRef, useState } from 'react';
 import { useAppearance } from './AppearanceProvider';
 import { ShuffleIcon, SkipIcon, SwatchFanIcon } from './Icon';
-import { ALL_OPTION_KEYS, OPTIONS_META, eligiblePool, getOptionMeta } from '../lib/theme';
+import { OPTIONS_META, availableKeys, eligiblePool, getOptionMeta, isAvailable } from '../lib/theme';
 
 export default function ThemePicker() {
   const a = useAppearance();
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
-  const { option, prefs } = a;
+  const { option, prefs, unlocked, unlockTag } = a;
   const meta = getOptionMeta(option);
   const isKeep = prefs.refreshMode === 'keep';
-  const pool = eligiblePool(prefs.hidden);
+  const pool = eligiblePool(prefs.hidden, unlocked);
+  const total = availableKeys(unlocked).length;
+  const hasFx = option === 'wii' || option === 'mac';
   const showReset = !isKeep && prefs.hidden.length > 0;
   const summary = isKeep
     ? `Always ${meta.label}`
     : prefs.hidden.length > 0
-      ? `${pool.length} of ${ALL_OPTION_KEYS.length}`
-      : `All ${ALL_OPTION_KEYS.length}`;
+      ? `${pool.length} of ${total}`
+      : `All ${total}`;
 
   useEffect(() => {
     if (!open) return undefined;
@@ -60,6 +62,15 @@ export default function ThemePicker() {
       >
         <SwatchFanIcon />
       </button>
+      <p
+        className={`unlock-tag${unlockTag.on ? ' on' : ''}`}
+        id="unlock-tag"
+        role="status"
+        aria-live="polite"
+        hidden={!unlockTag.shown}
+      >
+        {unlockTag.text}
+      </p>
       <div className="picker-panel" id="picker-panel" role="dialog" aria-label="Appearance and theme rotation" hidden={!open}>
         <div className="picker-head">
           <h2 className="picker-title">Appearance</h2>
@@ -90,7 +101,7 @@ export default function ThemePicker() {
           <span id="picker-grid-hint">{isKeep ? 'Skips paused' : 'Skip on refresh'}</span>
         </p>
         <div className="picker-grid" id="picker-grid" data-refresh-mode={prefs.refreshMode}>
-          {OPTIONS_META.map((opt) => {
+          {OPTIONS_META.filter((opt) => isAvailable(opt.key, unlocked)).map((opt) => {
             const isCurrent = opt.key === option;
             const isHidden = prefs.hidden.includes(opt.key);
             const skipTitle = isHidden ? `Include ${opt.label} on refresh` : `Never show ${opt.label} on refresh`;
@@ -125,6 +136,27 @@ export default function ThemePicker() {
               </div>
             );
           })}
+        </div>
+        <div className="picker-fx-row" id="picker-fx-row" hidden={!hasFx}>
+          <p className="picker-subhead">
+            <strong id="picker-fx-label">{option === 'wii' ? 'TV blur' : 'CRT effect'}</strong>
+          </p>
+          <div className="picker-seg picker-seg--2 picker-fx-seg" role="group" aria-label="Screen effect">
+            {[
+              [true, 'On'],
+              [false, 'Off'],
+            ].map(([on, label]) => (
+              <button
+                key={label}
+                type="button"
+                className="picker-mode-btn"
+                aria-pressed={prefs.fx === on}
+                onClick={() => a.setFx(on)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
         </div>
         <footer className="picker-foot" id="picker-foot">
           <div className="picker-foot-head">
