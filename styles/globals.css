@@ -3639,3 +3639,54 @@ a.about-logo-cell .about-logo-sub {
   white-space: nowrap;
   border: 0;
 }
+
+/* AFTERTHOUGHT caps: labels and listings go caps, as on the tour list; prose,
+   emails and URLs stay sentence case. Plain Times caps, no tracking. */
+:root[data-option="afterthought"] :is(
+  .btn-secondary,
+  .picker-trigger,
+  .section-h2,
+  .section-meta,
+  .project-title,
+  .project-stack,
+  .contact-row-name,
+  .about-logo-word,
+  .about-logo-sub,
+  .picker-tile-name,
+  .picker-subhead,
+  .picker-title,
+  .contact-row-handle,
+  .course-group-h,
+  .project-entry .text-link,
+  .tagline,
+  .about-lead,
+  .about-foot .text-link,
+  .home-grid-foot .text-link
+) {
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+:root[data-option="afterthought"] .section-meta { font-weight: 700; }
+/* Caps run wider; shrink the sidebar tagline so it still sets on two lines. */
+@media (min-width: 900px) {
+  :root[data-option="afterthought"] .spine-center .tagline { font-size: 13px; max-width: none; }
+}
+
+/* ── Era cursors (Retro, Channel). Self-contained: delete this block and
+   public/cursors/ to revert. With effects on, the -fx files carry the same
+   blur as the screen so the cursor sits in the picture. ── */
+:root[data-option="mac"] { --cur-a: url('/cursors/retro-arrow.svg') 0 0; --cur-p: url('/cursors/retro-hand.svg') 9 0; }
+:root[data-option="mac"]:not([data-fx="off"]) { --cur-a: url('/cursors/retro-arrow-fx.svg') 0 0; --cur-p: url('/cursors/retro-hand-fx.svg') 9 0; }
+:root[data-option="wii"] { --cur-a: url('/cursors/channel-hand.svg') 11 1; --cur-p: url('/cursors/channel-hand-hover.svg') 11 1; }
+:root[data-option="wii"]:not([data-fx="off"]) { --cur-a: url('/cursors/channel-hand-fx.svg') 11 1; --cur-p: url('/cursors/channel-hand-hover-fx.svg') 11 1; }
+:root:is([data-option="mac"], [data-option="wii"]),
+:root:is([data-option="mac"], [data-option="wii"]) * {
+  cursor: var(--cur-a), default;
+}
+:root:is([data-option="mac"], [data-option="wii"]) :is(a, button, [role="button"], label, select, summary, input[type="checkbox"], input[type="radio"]),
+:root:is([data-option="mac"], [data-option="wii"]) :is(a, button, [role="button"], label, select, summary) * {
+  cursor: var(--cur-p), pointer;
+}
+:root:is([data-option="mac"], [data-option="wii"]) :is(input:not([type="checkbox"]):not([type="radio"]), textarea) {
+  cursor: text;
+}
