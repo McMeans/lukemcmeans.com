@@ -859,6 +859,28 @@ h1:focus-visible, main:focus-visible { outline: none; }
 :root[data-option="mac"]:not([data-fx="off"]) :is(.folio-spine, .folio-stage, .mob-bottom-bar, .mob-bottom-sheet, .theme-picker) {
   filter: blur(0.42px) contrast(1.06);
 }
+/* Safari blur: WebKit won't draw a CSS blur narrower than a fixed minimum
+   kernel (0.2px–0.75px all render the same), so these sub-pixel blurs came
+   out much softer than Chrome/Firefox. On retina Safari, swap in 5x5 Gaussian
+   convolutions (app/layout.js) fitted to Chrome's blur(0.38px)/blur(0.42px)
+   at 2x; measured edge profiles match Chrome within 1 level. Detected by the
+   WebKit-only `font: -apple-system-body` (covers every iOS browser too).
+   SVG filters run on the CPU, and Safari re-runs one on the sticky spine (or
+   its children) on every scroll frame: 60ms frames on the spine, 21-24ms on
+   its children, vs 17ms without. So in Safari the spine keeps only the
+   contrast; the scrolling page keeps the soft focus at a full 60fps. */
+@supports (font: -apple-system-body) and (-webkit-appearance: none) {
+  @media (min-resolution: 2dppx) {
+    :root[data-option="wii"]:not([data-fx="off"]) :is(.folio-spine, .folio-stage, .mob-bottom-bar, .mob-bottom-sheet, .theme-picker) {
+      filter: url(#lm-soft-wii) contrast(1.02);
+    }
+    :root[data-option="wii"]:not([data-fx="off"]) .folio-spine { filter: contrast(1.02); }
+    :root[data-option="mac"]:not([data-fx="off"]) :is(.folio-spine, .folio-stage, .mob-bottom-bar, .mob-bottom-sheet, .theme-picker) {
+      filter: url(#lm-soft-mac) contrast(1.06);
+    }
+    :root[data-option="mac"]:not([data-fx="off"]) .folio-spine { filter: contrast(1.06); }
+  }
+}
 .crt-overlay {
   display: none;
   position: fixed;
@@ -3673,19 +3695,58 @@ a.about-logo-cell .about-logo-sub {
 }
 
 /* ── Era cursors (Retro, Channel). Self-contained: delete this block and
-   public/cursors/ to revert. With effects on, the -fx files carry the same
-   blur as the screen so the cursor sits in the picture. ── */
-:root[data-option="mac"] { --cur-a: url('/cursors/retro-arrow.svg') 0 0; --cur-p: url('/cursors/retro-hand.svg') 9 0; }
-:root[data-option="mac"]:not([data-fx="off"]) { --cur-a: url('/cursors/retro-arrow-fx.svg') 0 0; --cur-p: url('/cursors/retro-hand-fx.svg') 9 0; }
-:root[data-option="wii"] { --cur-a: url('/cursors/channel-hand.svg') 11 1; --cur-p: url('/cursors/channel-hand-hover.svg') 11 1; }
-:root[data-option="wii"]:not([data-fx="off"]) { --cur-a: url('/cursors/channel-hand-fx.svg') 11 1; --cur-p: url('/cursors/channel-hand-hover-fx.svg') 11 1; }
-:root:is([data-option="mac"], [data-option="wii"]),
-:root:is([data-option="mac"], [data-option="wii"]) * {
-  cursor: var(--cur-a), default;
+   public/cursors/ to revert. Each cursor ships a 1x and an @2x file via
+   image-set, so retina screens get a native-resolution cursor instead of a
+   1x image the OS stretches (which is what made them look smeared). With
+   effects on, the -fx files carry the page's blur, as a convolution kernel
+   fitted to Chrome's blur so Safari draws it the same. ── */
+:root[data-option="mac"],
+:root[data-option="mac"] * {
+  cursor: url('/cursors/retro-arrow.svg') 0 0, default;
+  cursor: -webkit-image-set(url('/cursors/retro-arrow.svg') 1x, url('/cursors/retro-arrow@2x.svg') 2x) 0 0, default;
+  cursor: image-set(url('/cursors/retro-arrow.svg') 1x, url('/cursors/retro-arrow@2x.svg') 2x) 0 0, default;
 }
-:root:is([data-option="mac"], [data-option="wii"]) :is(a, button, [role="button"], label, select, summary, input[type="checkbox"], input[type="radio"]),
-:root:is([data-option="mac"], [data-option="wii"]) :is(a, button, [role="button"], label, select, summary) * {
-  cursor: var(--cur-p), pointer;
+:root[data-option="mac"] :is(a, button, [role="button"], label, select, summary, input[type="checkbox"], input[type="radio"]),
+:root[data-option="mac"] :is(a, button, [role="button"], label, select, summary) * {
+  cursor: url('/cursors/retro-hand.svg') 9 0, pointer;
+  cursor: -webkit-image-set(url('/cursors/retro-hand.svg') 1x, url('/cursors/retro-hand@2x.svg') 2x) 9 0, pointer;
+  cursor: image-set(url('/cursors/retro-hand.svg') 1x, url('/cursors/retro-hand@2x.svg') 2x) 9 0, pointer;
+}
+:root[data-option="mac"]:not([data-fx="off"]),
+:root[data-option="mac"]:not([data-fx="off"]) * {
+  cursor: url('/cursors/retro-arrow-fx.svg') 0 0, default;
+  cursor: -webkit-image-set(url('/cursors/retro-arrow-fx.svg') 1x, url('/cursors/retro-arrow-fx@2x.svg') 2x) 0 0, default;
+  cursor: image-set(url('/cursors/retro-arrow-fx.svg') 1x, url('/cursors/retro-arrow-fx@2x.svg') 2x) 0 0, default;
+}
+:root[data-option="mac"]:not([data-fx="off"]) :is(a, button, [role="button"], label, select, summary, input[type="checkbox"], input[type="radio"]),
+:root[data-option="mac"]:not([data-fx="off"]) :is(a, button, [role="button"], label, select, summary) * {
+  cursor: url('/cursors/retro-hand-fx.svg') 9 0, pointer;
+  cursor: -webkit-image-set(url('/cursors/retro-hand-fx.svg') 1x, url('/cursors/retro-hand-fx@2x.svg') 2x) 9 0, pointer;
+  cursor: image-set(url('/cursors/retro-hand-fx.svg') 1x, url('/cursors/retro-hand-fx@2x.svg') 2x) 9 0, pointer;
+}
+:root[data-option="wii"],
+:root[data-option="wii"] * {
+  cursor: url('/cursors/channel-hand.svg') 11 1, default;
+  cursor: -webkit-image-set(url('/cursors/channel-hand.svg') 1x, url('/cursors/channel-hand@2x.svg') 2x) 11 1, default;
+  cursor: image-set(url('/cursors/channel-hand.svg') 1x, url('/cursors/channel-hand@2x.svg') 2x) 11 1, default;
+}
+:root[data-option="wii"] :is(a, button, [role="button"], label, select, summary, input[type="checkbox"], input[type="radio"]),
+:root[data-option="wii"] :is(a, button, [role="button"], label, select, summary) * {
+  cursor: url('/cursors/channel-hand-hover.svg') 11 1, pointer;
+  cursor: -webkit-image-set(url('/cursors/channel-hand-hover.svg') 1x, url('/cursors/channel-hand-hover@2x.svg') 2x) 11 1, pointer;
+  cursor: image-set(url('/cursors/channel-hand-hover.svg') 1x, url('/cursors/channel-hand-hover@2x.svg') 2x) 11 1, pointer;
+}
+:root[data-option="wii"]:not([data-fx="off"]),
+:root[data-option="wii"]:not([data-fx="off"]) * {
+  cursor: url('/cursors/channel-hand-fx.svg') 11 1, default;
+  cursor: -webkit-image-set(url('/cursors/channel-hand-fx.svg') 1x, url('/cursors/channel-hand-fx@2x.svg') 2x) 11 1, default;
+  cursor: image-set(url('/cursors/channel-hand-fx.svg') 1x, url('/cursors/channel-hand-fx@2x.svg') 2x) 11 1, default;
+}
+:root[data-option="wii"]:not([data-fx="off"]) :is(a, button, [role="button"], label, select, summary, input[type="checkbox"], input[type="radio"]),
+:root[data-option="wii"]:not([data-fx="off"]) :is(a, button, [role="button"], label, select, summary) * {
+  cursor: url('/cursors/channel-hand-hover-fx.svg') 11 1, pointer;
+  cursor: -webkit-image-set(url('/cursors/channel-hand-hover-fx.svg') 1x, url('/cursors/channel-hand-hover-fx@2x.svg') 2x) 11 1, pointer;
+  cursor: image-set(url('/cursors/channel-hand-hover-fx.svg') 1x, url('/cursors/channel-hand-hover-fx@2x.svg') 2x) 11 1, pointer;
 }
 :root:is([data-option="mac"], [data-option="wii"]) :is(input:not([type="checkbox"]):not([type="radio"]), textarea) {
   cursor: text;
