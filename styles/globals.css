@@ -865,20 +865,50 @@ h1:focus-visible, main:focus-visible { outline: none; }
    convolutions (app/layout.js) fitted to Chrome's blur(0.38px)/blur(0.42px)
    at 2x; measured edge profiles match Chrome within 1 level. Detected by the
    WebKit-only `font: -apple-system-body` (covers every iOS browser too).
-   SVG filters run on the CPU, and Safari re-runs one on the sticky spine (or
-   its children) on every scroll frame: 60ms frames on the spine, 21-24ms on
-   its children, vs 17ms without. So in Safari the spine keeps only the
-   contrast; the scrolling page keeps the soft focus at a full 60fps. */
+   The sticky desktop spine is handled separately below, for scroll speed. */
 @supports (font: -apple-system-body) and (-webkit-appearance: none) {
   @media (min-resolution: 2dppx) {
     :root[data-option="wii"]:not([data-fx="off"]) :is(.folio-spine, .folio-stage, .mob-bottom-bar, .mob-bottom-sheet, .theme-picker) {
       filter: url(#lm-soft-wii) contrast(1.02);
     }
-    :root[data-option="wii"]:not([data-fx="off"]) .folio-spine { filter: contrast(1.02); }
     :root[data-option="mac"]:not([data-fx="off"]) :is(.folio-spine, .folio-stage, .mob-bottom-bar, .mob-bottom-sheet, .theme-picker) {
       filter: url(#lm-soft-mac) contrast(1.06);
     }
-    :root[data-option="mac"]:not([data-fx="off"]) .folio-spine { filter: contrast(1.06); }
+  }
+  /* Desktop spine: an SVG filter on the sticky spine re-runs every scroll
+     frame (~16fps), so it gets a plain CSS blur instead, drawn on a layer
+     scaled up 2x (.spine-fx at 200% + scale(.5), .spine-fx-in back at
+     scale(2)). Blurring at 2x halves Safari's minimum kernel, which lands on
+     Chrome's blur(0.38/0.42px) profile, on the GPU at full frame rate. */
+  @media (min-resolution: 2dppx) and (min-width: 1024px) {
+    :root:is([data-option="wii"], [data-option="mac"]):not([data-fx="off"]) .folio-spine {
+      display: block;
+      padding: 0;
+      overflow: hidden;
+    }
+    :root[data-option="wii"]:not([data-fx="off"]) .folio-spine { filter: contrast(1.02); --spine-blur: blur(0.38px); }
+    :root[data-option="mac"]:not([data-fx="off"]) .folio-spine { filter: contrast(1.06); --spine-blur: blur(0.42px); }
+    :root:is([data-option="wii"], [data-option="mac"]):not([data-fx="off"]) .spine-fx {
+      display: block;
+      width: 200%;
+      height: 200%;
+      transform: scale(0.5);
+      transform-origin: 0 0;
+      filter: var(--spine-blur);
+    }
+    :root:is([data-option="wii"], [data-option="mac"]):not([data-fx="off"]) .spine-fx-in {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--s-24);
+      box-sizing: border-box;
+      width: 50%;
+      height: 50%;
+      padding: var(--spine-pad);
+      overflow-y: auto;
+      transform: scale(2);
+      transform-origin: 0 0;
+    }
   }
 }
 .crt-overlay {
@@ -1029,12 +1059,15 @@ h1:focus-visible, main:focus-visible { outline: none; }
   align-self: start;
   overflow-y: auto;
   border-right: 1px solid var(--line-strong);
-  padding: var(--s-32) var(--s-32) 84px calc(var(--shell-gutter, 0px) + max(var(--s-40), env(safe-area-inset-left, 0px)));
+  --spine-pad: var(--s-32) var(--s-32) 84px calc(var(--shell-gutter, 0px) + max(var(--s-40), env(safe-area-inset-left, 0px)));
+  padding: var(--spine-pad);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
   gap: var(--s-24);
 }
+.spine-fx,
+.spine-fx-in { display: contents; }
 :root[data-option="glass"] .folio-spine {
   border-right-color: var(--line-hair);
 }
@@ -3674,7 +3707,6 @@ a.about-logo-cell .about-logo-sub {
   .contact-row-name,
   .about-logo-word,
   .about-logo-sub,
-  .picker-tile-name,
   .picker-subhead,
   .picker-title,
   .contact-row-handle,

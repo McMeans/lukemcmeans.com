@@ -132,29 +132,35 @@ export default function SiteChrome({ children, notFound = false }) {
       <div id="app-root">
         <div className="opt-b-shell">
           <aside className="folio-spine" aria-label="Identity and navigation">
-            <div className="folio-spine-top">
-              <RouteLink className="brand-link" href="/">
-                <span className="brand-name">{IDENTITY.name}</span>
-                <span className="brand-role">{IDENTITY.role}</span>
-              </RouteLink>
+            {/* Layout-neutral wrappers (display: contents) except in retina Safari,
+               where they carry the soft-focus blur; see "Safari blur" in globals.css. */}
+            <div className="spine-fx">
+              <div className="spine-fx-in">
+                <div className="folio-spine-top">
+                  <RouteLink className="brand-link" href="/">
+                    <span className="brand-name">{IDENTITY.name}</span>
+                    <span className="brand-role">{IDENTITY.role}</span>
+                  </RouteLink>
+                </div>
+                <div className="spine-center">
+                  <LmMark />
+                  <p className="tagline">{IDENTITY.tagline}</p>
+                </div>
+                <nav className="spine-nav" aria-label="Primary">
+                  {NAV_ITEMS.map((item) => (
+                    <RouteLink key={item.key} className="spine-nav-link" href={item.href} aria-current={current(item.key)}>
+                      <span className="spine-nav-label">
+                        <span className="spine-nav-rule" aria-hidden="true" />
+                        <span>{item.label}</span>
+                      </span>
+                      <span className="spine-nav-arrow" aria-hidden="true">
+                        <ArrowRight />
+                      </span>
+                    </RouteLink>
+                  ))}
+                </nav>
+              </div>
             </div>
-            <div className="spine-center">
-              <LmMark />
-              <p className="tagline">{IDENTITY.tagline}</p>
-            </div>
-            <nav className="spine-nav" aria-label="Primary">
-              {NAV_ITEMS.map((item) => (
-                <RouteLink key={item.key} className="spine-nav-link" href={item.href} aria-current={current(item.key)}>
-                  <span className="spine-nav-label">
-                    <span className="spine-nav-rule" aria-hidden="true" />
-                    <span>{item.label}</span>
-                  </span>
-                  <span className="spine-nav-arrow" aria-hidden="true">
-                    <ArrowRight />
-                  </span>
-                </RouteLink>
-              ))}
-            </nav>
           </aside>
           <main className="folio-stage" id="main-content" tabIndex={-1}>
             <div className="folio-stage-inner">{children}</div>
