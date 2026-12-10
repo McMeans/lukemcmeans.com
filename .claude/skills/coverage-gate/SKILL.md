@@ -21,7 +21,7 @@ Exit 0 = pass. Exit 1 = tests failed or coverage below threshold. If Chromium is
 1. If tests failed, fix the code or the test. Do not delete or weaken an assertion to go green without saying why. Traces for failed tests are in `test-results/` (`npx playwright show-trace <trace.zip>`).
 2. If coverage is short, read the per-file table: the last column lists uncovered lines.
 3. For each gap, work out which **visitor action** reaches it (a page, a click, a viewport, a color scheme, reduced motion, a user agent, saved localStorage) and add a test in `tests/blackbox` that does that and asserts on what the visitor sees or gets.
-4. Tests import only from `tests/blackbox/fixtures.js` (never app code), use the page through the browser, and never reach into React state. Stub only third-party sites (`page.route`), never the app. If a line can't be reached by a visitor, it's likely dead code. Report it instead of covering it.
+4. Tests take `test` from `tests/blackbox/fixtures.js` and import only helpers inside `tests/blackbox`, never app code. They use the page through the browser, and never reach into React state. Stub only third-party sites (`page.route`), never the app. If a line can't be reached by a visitor, it's likely dead code. Report it instead of covering it.
 
 ## Ratchet
 

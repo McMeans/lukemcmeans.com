@@ -8,7 +8,7 @@ Dev: `npm run dev`. Build: `npm run build`. Tests and coverage gate: `npm run ga
 
 Every change to what a visitor sees or can do ships with black-box tests in the same change.
 
-- Tests live in `tests/blackbox` and use Playwright against the production build. They import only `tests/blackbox/fixtures.js`, which records browser coverage; never import app code.
+- Tests live in `tests/blackbox` and use Playwright against the production build. They take `test` from `tests/blackbox/fixtures.js`, which records browser coverage, and may import other helpers in `tests/blackbox` (such as `visit.js`). Never import app code.
 - Drive the site the way a visitor would (open a page, click, change viewport, color scheme, reduced motion, user agent, or saved localStorage) and assert on what they see or get (text, roles, URLs, status codes, attributes).
 - Stub only third-party sites with `page.route`, so tests never leave localhost. Never stub or mock the app.
 - Don't export or expose anything (for example on `window`) just to test it. If a visitor can't reach code, question whether it should exist.

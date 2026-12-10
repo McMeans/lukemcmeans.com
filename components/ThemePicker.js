@@ -23,6 +23,13 @@ export default function ThemePicker() {
       ? `${pool.length} of ${total}`
       : `All ${total}`;
 
+  // Opening the panel moves focus into it, onto the current theme.
+  useEffect(() => {
+    if (!open) return;
+    const panel = rootRef.current?.querySelector('#picker-panel');
+    (panel?.querySelector('.picker-tile[aria-pressed="true"]') || panel)?.focus();
+  }, [open]);
+
   useEffect(() => {
     if (!open) return undefined;
     a.ensureSpecimenFonts();
@@ -71,7 +78,7 @@ export default function ThemePicker() {
       >
         {unlockTag.text}
       </p>
-      <div className="picker-panel" id="picker-panel" role="dialog" aria-label="Appearance and theme rotation" hidden={!open}>
+      <div className="picker-panel" id="picker-panel" role="dialog" aria-label="Appearance and theme rotation" tabIndex={-1} hidden={!open}>
         <div className="picker-head">
           <h2 className="picker-title">Appearance</h2>
           <button type="button" className="picker-shuffle" id="picker-shuffle" aria-label="Shuffle to another aesthetic" onClick={a.shuffle}>

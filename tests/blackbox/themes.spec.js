@@ -36,11 +36,12 @@ test('reduced motion still renders every backdrop', async ({ context }) => {
 });
 
 test.describe('appearance picker', () => {
-  test('opens from the button and closes with Escape, returning focus', async ({ page }) => {
-    await visit(page, '/');
+  test('opens from the button with focus on the current theme, and Escape returns focus', async ({ page }) => {
+    await visit(page, '/', { option: 'slate' });
     const trigger = page.getByRole('button', { name: /^Appearance settings/ });
     const panel = await openPicker(page);
     await expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    await expect(panel.getByRole('button', { name: 'Slate', exact: true })).toBeFocused();
     await page.keyboard.press('Escape');
     await expect(panel).toBeHidden();
     await expect(trigger).toBeFocused();
