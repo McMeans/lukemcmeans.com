@@ -3,7 +3,9 @@
   "scripts": {
     "build": "next build",
     "dev": "next dev",
-    "start": "next start"
+    "start": "next start",
+    "test": "playwright test",
+    "gate": ".claude/skills/coverage-gate/gate.sh"
   },
   "dependencies": {
     "framer-motion": "^11.11.8",
@@ -18,5 +20,9 @@
   "overrides": {
     "postcss": "^8.5.10",
     "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "monocart-coverage-reports": "^3.3.1"
   }
 }
