@@ -10,7 +10,7 @@ The gate builds the production site, serves it, and runs `tests/blackbox` in Chr
 ## Run
 
 ```bash
-.claude/skills/coverage-gate/gate.sh        # default threshold 85%
+.claude/skills/coverage-gate/gate.sh        # default threshold 93%
 .claude/skills/coverage-gate/gate.sh 90     # custom threshold
 ```
 

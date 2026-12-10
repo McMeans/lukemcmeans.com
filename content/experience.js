@@ -1,9 +1,9 @@
 export const EXPERIENCE = [
   {
-    slug: 'timmons',
-    image: '/images/project-experience/timmons.png',
-    width: 30 * (2000 / 548),
-    height: 30,
+    name: 'Timmons Group',
+    img: '/images/project-experience/timmons.png',
+    imgW: 328,
+    imgH: 90,
     roles: [
       {
         title: 'Software Engineer',
@@ -12,7 +12,7 @@ export const EXPERIENCE = [
           'Own technical leadership across 4 client projects, driving active development and modernization efforts',
           'Orchestrated AI agents to implement tickets, raising merged PRs from ~1–5 to 7–10 weekly after review',
           'Built an Electron application for a 30-developer team to run local multi-stack projects from one window',
-          'Expanding Playwright E2E coverage from ~35% of critical user flows on an active client project',
+          'Building an Explorer page of key graphs and custom queries, with personalized AI takeaways on recent trends',
           'Leading .NET 6 to .NET 10 modernization, including broader project architecture upgrades on .NET 10',
         ],
       },
@@ -29,10 +29,10 @@ export const EXPERIENCE = [
     ],
   },
   {
-    slug: 'carahsoft',
-    image: '/images/project-experience/carahsoft.png',
-    width: 25 * (826 / 171),
-    height: 25,
+    name: 'Carahsoft',
+    img: '/images/project-experience/carahsoft.png',
+    imgW: 362,
+    imgH: 75,
     roles: [
       {
         title: 'Software Development Intern',
@@ -47,10 +47,10 @@ export const EXPERIENCE = [
     ],
   },
   {
-    slug: 'tln',
-    image: '/images/project-experience/tln.png',
-    width: 30 * (1079 / 527),
-    height: 30,
+    name: 'TLN',
+    img: '/images/project-experience/tln.png',
+    imgW: 184,
+    imgH: 90,
     roles: [
       {
         title: 'Vice President of Video Editing',
@@ -58,7 +58,7 @@ export const EXPERIENCE = [
         tasks: [
           'Boosted efficiency by over 50% using video editing software expertise to produce high-quality content',
           'Supervised the work of 4 incoming trainees, providing guidance to maintain production value',
-          "Trusted with publishing over 20 finalized videos across the brand’s social media and podcast platforms",
+          'Trusted with publishing over 20 finalized videos across the brand’s social media and podcast platforms',
         ],
       },
     ],

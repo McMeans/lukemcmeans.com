@@ -1,33 +1,30 @@
-import Image from 'next/image';
-import AmbientBackground from '../components/AmbientBackground';
 import SiteChrome from '../components/SiteChrome';
-import PageTransition from '../components/PageTransition';
+import MaxwellCat from '../components/MaxwellCat';
+import RouteLink from '../components/RouteLink';
+import { ArrowRight } from '../components/Icon';
 
-export const metadata = {
-  title: 'Page Not Found - Luke McMeans',
-};
+export const metadata = { title: 'Page Not Found | Luke McMeans' };
 
 export default function NotFound() {
   return (
-    <>
-      <AmbientBackground />
-      <SiteChrome>
-        <PageTransition>
-          <div className="glass-panel notfound-panel">
-            <h1>(404) Page Not Found</h1>
-            <span>Best I can do is this:</span>
-            <br />
-            <Image
-              className="cat"
-              src="/images/maxwell-cat.webp"
-              width={360}
-              height={241}
-              alt=""
-              unoptimized
-            />
-          </div>
-        </PageTransition>
-      </SiteChrome>
-    </>
+    <SiteChrome notFound>
+      <p className="notfound-code">404</p>
+      <h1 className="page-h1" tabIndex={-1}>
+        Page not found
+      </h1>
+      <div className="paper-plate notfound-plate">
+        <p className="notfound-lead">Best I can do is this:</p>
+        <MaxwellCat />
+        <div className="actions-row" style={{ marginTop: 0 }}>
+          <RouteLink className="btn-primary" href="/">
+            <span>Back home</span>
+            <ArrowRight />
+          </RouteLink>
+          <RouteLink className="btn-secondary" href="/projects">
+            Browse projects
+          </RouteLink>
+        </div>
+      </div>
+    </SiteChrome>
   );
 }

@@ -1,17 +1,6 @@
-export const CONTACTS = [
-  {
-    href: 'mailto:elukemcmeans@gmail.com',
-    src: '/images/socials/mail.png',
-    label: 'elukemcmeans@gmail.com',
-  },
-  {
-    href: 'https://linkedin.com/in/luke-mcmeans',
-    src: '/images/socials/linkedin.png',
-    label: 'in/luke-mcmeans',
-  },
-  {
-    href: 'https://github.com/McMeans',
-    src: '/images/socials/github.png',
-    label: 'McMeans',
-  },
-];
+export const EMAIL = 'elukemcmeans@gmail.com';
+
+export const PROFILES = {
+  linkedin: { name: 'LinkedIn', handle: '/in/luke-mcmeans', href: 'https://www.linkedin.com/in/luke-mcmeans/' },
+  github: { name: 'GitHub', handle: '@McMeans', href: 'https://github.com/McMeans' },
+};

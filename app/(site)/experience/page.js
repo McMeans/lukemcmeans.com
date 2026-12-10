@@ -1,40 +1,37 @@
-import { Fragment } from 'react';
-import Image from 'next/image';
-import PageTransition from '../../../components/PageTransition';
-import { EXPERIENCE } from '../../../content/experience.js';
+import { EXPERIENCE } from '../../../content/experience';
 
-export const metadata = {
-  title: 'Experience - Luke McMeans',
-};
+export const metadata = { title: 'Experience | Luke McMeans' };
 
 export default function ExperiencePage() {
   return (
-    <PageTransition>
-      {EXPERIENCE.map((job, index) => (
-        <div key={job.slug} className={`activity-tab ${job.slug}`}>
-          <Image
-            className="company-image mono-logo"
-            src={job.image}
-            width={job.width}
-            height={job.height}
-            alt=""
-            priority={index === 0}
-          />
-          {job.roles.map((role) => (
-            <Fragment key={role.title}>
-              <span className="activity-title">
-                {role.title}
-              </span>
-              <span className="activity-date">{role.date}</span>
-              <ul className="tasks">
-                {role.tasks.map((task) => (
-                  <li key={task}>{task}</li>
-                ))}
-              </ul>
-            </Fragment>
-          ))}
-        </div>
+    <>
+      <h1 className="page-h1" tabIndex={-1}>
+        Experience
+      </h1>
+      {EXPERIENCE.map((org) => (
+        <section className="clay-section" key={org.name}>
+          <div className="org-grid">
+            <div>
+              <h2 className="sr-only">{org.name}</h2>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img className="org-logo" src={org.img} width={org.imgW} height={org.imgH} alt={org.name} />
+            </div>
+            <div>
+              {org.roles.map((r) => (
+                <div className="role-block" key={r.title}>
+                  <h3 className="section-h2">{r.title}</h3>
+                  <p className="section-meta">{r.date}</p>
+                  <ul className="clay-list">
+                    {r.tasks.map((t) => (
+                      <li key={t}>{t}</li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
       ))}
-    </PageTransition>
+    </>
   );
 }

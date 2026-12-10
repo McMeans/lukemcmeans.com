@@ -5,7 +5,7 @@
 # Runs the whole suite, so a passing gate means every test passed.
 set -euo pipefail
 
-THRESHOLD="${1:-${COVERAGE_THRESHOLD:-85}}"
+THRESHOLD="${1:-${COVERAGE_THRESHOLD:-93}}"
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 cd "$ROOT"
 
