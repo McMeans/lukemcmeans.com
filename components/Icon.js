@@ -1,4 +1,4 @@
-/* Uniform 1.5-stroke line icons + monochrome brand marks (from docs/v3-concepts.html). */
+/* Uniform 1.5-stroke line icons + monochrome brand marks. */
 
 const stroke = {
   viewBox: '0 0 16 16',
