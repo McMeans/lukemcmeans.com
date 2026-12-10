@@ -3709,6 +3709,8 @@ a.about-logo-cell .about-logo-sub {
   .about-logo-cell:last-child { border-bottom: 0; }
 }
 
+/* Reduced motion: CSS only shortens transitions here. The animated backdrops
+   (Glass waves, Aero scene) stop in JS (AppearanceProvider passes the flag). */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-old(root),
   ::view-transition-new(root) { animation-duration: 0.01ms; }

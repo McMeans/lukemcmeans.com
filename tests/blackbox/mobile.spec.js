@@ -1,5 +1,4 @@
-const { test, expect } = require('./fixtures');
-const { visit } = require('./visit');
+const { test, expect, visit } = require('./fixtures');
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true });
 
@@ -19,6 +18,7 @@ test('More opens a sheet of the other pages, and picking one closes it', async (
   await more.click();
   await expect(sheet(page)).toBeVisible();
   await expect(more).toHaveAttribute('aria-expanded', 'true');
+  await expect(sheet(page).getByRole('link', { name: 'Experience' })).toBeFocused();
   await sheet(page).getByRole('link', { name: 'Education' }).click();
   await expect(page).toHaveURL(/\/education$/);
   await expect(sheet(page)).toBeHidden();

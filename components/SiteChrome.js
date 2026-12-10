@@ -43,7 +43,14 @@ export default function SiteChrome({ children, notFound = false }) {
     clearTimeout(closeTimer.current);
     if (open) {
       setSheetShown(true);
-      requestAnimationFrame(() => requestAnimationFrame(() => setSheetOpen(true)));
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => {
+          setSheetOpen(true);
+          // Move focus into the sheet: its links sit before the bar in the DOM,
+          // so Tab from More would otherwise skip them.
+          document.querySelector('#mob-bottom-sheet .mobile-nav-row')?.focus();
+        })
+      );
     } else {
       setSheetOpen(false);
       if (reduced()) setSheetShown(false);

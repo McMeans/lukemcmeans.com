@@ -1,5 +1,4 @@
-const { test, expect } = require('./fixtures');
-const { THEMES, seed, visit, waitReady, openPicker, html } = require('./visit');
+const { test, expect, THEMES, seed, visit, waitReady, openPicker, html } = require('./fixtures');
 
 for (const { key, label } of THEMES) {
   for (const mode of ['light', 'dark']) {

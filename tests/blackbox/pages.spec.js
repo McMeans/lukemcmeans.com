@@ -1,5 +1,4 @@
-const { test, expect } = require('./fixtures');
-const { visit } = require('./visit');
+const { test, expect, visit } = require('./fixtures');
 
 const PAGES = [
   { path: '/', label: 'Home', title: 'Luke McMeans', h1: 'Home' },

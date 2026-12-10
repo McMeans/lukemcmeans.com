@@ -1,5 +1,4 @@
-const { test, expect } = require('./fixtures');
-const { THEMES, visit, waitReady, openPicker, html, UNLOCK_KEY } = require('./visit');
+const { test, expect, THEMES, visit, waitReady, openPicker, html, UNLOCK_KEY } = require('./fixtures');
 
 const logo = (page) => page.getByRole('button', { name: 'Replay drawing of the lm mark' });
 const unlockTag = (page) => page.locator('#unlock-tag');
