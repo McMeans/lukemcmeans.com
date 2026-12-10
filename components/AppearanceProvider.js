@@ -62,9 +62,8 @@ export default function AppearanceProvider({ children }) {
   unlockedRef.current = unlocked;
   const optionRef = useRef(option);
   optionRef.current = option;
-  // Regular themes visited during this page session (no storage: a refresh resets it).
-  const sessionSeen = useRef(new Set());
-  if (ready && option) sessionSeen.current.add(option);
+  // Regular themes whose lm logo was clicked this page session (no storage: a refresh resets it).
+  const logoClicked = useRef(new Set());
   const specimenLoaded = useRef(false);
   const prefsRef = useRef(prefs);
   prefsRef.current = prefs;
@@ -172,7 +171,6 @@ export default function AppearanceProvider({ children }) {
     (opt) => {
       if (!isAvailable(opt, unlockedRef.current)) return;
       optionRef.current = opt;
-      sessionSeen.current.add(opt);
       setOptionState(opt);
       recordLastOption(opt);
       const p = prefsRef.current;
@@ -186,14 +184,14 @@ export default function AppearanceProvider({ children }) {
     []
   );
 
-  // While a secret is locked, Shuffle prefers themes not yet seen, so a full
-  // pass through the regular themes takes exactly one press per theme.
+  // While a secret is locked, Shuffle prefers themes whose logo hasn't been
+  // clicked yet, so the hunt takes one press per remaining theme.
   const shuffle = useCallback(() => {
     const prev = optionRef.current;
     const { hidden } = prefsRef.current;
     let next = null;
     if (lockedSecret()) {
-      const seen = sessionSeen.current;
+      const seen = logoClicked.current;
       const fresh = eligiblePool(hidden, unlockedRef.current).filter((k) => k !== prev && !seen.has(k));
       if (fresh.length) next = fresh[Math.floor(Math.random() * fresh.length)];
     }
@@ -216,10 +214,13 @@ export default function AppearanceProvider({ children }) {
     [setOption, updatePrefs]
   );
 
-  // Logo click: after a full Shuffle pass, the first click unlocks the secret.
+  // Logo click: clicking the lm logo once on each regular theme unlocks the secret.
   const onLogoClick = useCallback(() => {
     const secret = lockedSecret();
-    if (!secret || !REGULAR_OPTION_KEYS.every((k) => sessionSeen.current.has(k))) return;
+    if (!secret) return;
+    const current = optionRef.current;
+    if (REGULAR_OPTION_KEYS.includes(current)) logoClicked.current.add(current);
+    if (!REGULAR_OPTION_KEYS.every((k) => logoClicked.current.has(k))) return;
     // Let the lm draw-on finish, then show the sticker; stay on the current theme.
     clearTimeout(unlockTagTimer.current);
     unlockTagTimer.current = setTimeout(() => {
