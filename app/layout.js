@@ -32,6 +32,13 @@ export default function RootLayout({ children }) {
           <filter id="lm-soft-mac" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
             <feConvolveMatrix order="5" divisor="1" edgeMode="duplicate" kernelMatrix="0.00078 0.00655 0.01329 0.00655 0.00078 0.00655 0.05485 0.11141 0.05485 0.00655 0.01329 0.11141 0.22629 0.11141 0.01329 0.00655 0.05485 0.11141 0.05485 0.00655 0.00078 0.00655 0.01329 0.00655 0.00078" />
           </filter>
+          {/* 1x (non-retina) screens: same blur, sized for one device pixel per CSS px. */}
+          <filter id="lm-soft-wii-1x" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
+            <feConvolveMatrix order="3" divisor="1" edgeMode="duplicate" kernelMatrix="0.00087 0.02776 0.00087 0.02776 0.88549 0.02776 0.00087 0.02776 0.00087" />
+          </filter>
+          <filter id="lm-soft-mac-1x" x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB">
+            <feConvolveMatrix order="3" divisor="1" edgeMode="duplicate" kernelMatrix="0.00276 0.04704 0.00276 0.04704 0.80077 0.04704 0.00276 0.04704 0.00276" />
+          </filter>
         </svg>
         <AppearanceProvider>{children}</AppearanceProvider>
       </body>

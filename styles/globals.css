@@ -876,12 +876,35 @@ h1:focus-visible, main:focus-visible { outline: none; }
    WebKit-only `font: -apple-system-body` (covers every iOS browser too).
    The sticky desktop spine is handled separately below, for scroll speed. */
 @supports (font: -apple-system-body) and (-webkit-appearance: none) {
+  /* Set for two frames by AppearanceProvider when switching to/from Retro or
+     Channel, so the theme change lands in one frame instead of stuttering. */
+  :root[data-switching],
+  :root[data-switching] :is(*, *::before, *::after) {
+    transition: none !important;
+  }
+  /* Hover transitions inside the filtered spine get their own compositing
+     layer while they run, which Safari draws outside the SVG blur: the item
+     flashes sharp, then re-blurs. Snap the hover state instead. */
+  :root:is([data-option="wii"], [data-option="mac"]):not([data-fx="off"]) .folio-spine :is(a, button, a *, button *) {
+    transition: none !important;
+  }
   @media (min-resolution: 2dppx) {
     :root[data-option="wii"]:not([data-fx="off"]) :is(.folio-spine, .folio-stage, .mob-bottom-bar, .mob-bottom-sheet, .theme-picker) {
       filter: url(#lm-soft-wii) contrast(1.02);
     }
     :root[data-option="mac"]:not([data-fx="off"]) :is(.folio-spine, .folio-stage, .mob-bottom-bar, .mob-bottom-sheet, .theme-picker) {
       filter: url(#lm-soft-mac) contrast(1.06);
+    }
+  }
+  /* Non-retina screens (e.g. a 1080p external monitor): CSS blur would hit
+     WebKit's minimum kernel and smear the page, so use 1x-sized kernels.
+     The spine included: at 3x3 the per-frame cost is small. */
+  @media (max-resolution: 1.99dppx) {
+    :root[data-option="wii"]:not([data-fx="off"]) :is(.folio-spine, .folio-stage, .mob-bottom-bar, .mob-bottom-sheet, .theme-picker) {
+      filter: url(#lm-soft-wii-1x) contrast(1.02);
+    }
+    :root[data-option="mac"]:not([data-fx="off"]) :is(.folio-spine, .folio-stage, .mob-bottom-bar, .mob-bottom-sheet, .theme-picker) {
+      filter: url(#lm-soft-mac-1x) contrast(1.06);
     }
   }
   /* Desktop spine: an SVG filter on the sticky spine re-runs every scroll

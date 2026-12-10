@@ -61,7 +61,14 @@ export default function SiteChrome({ children, notFound = false }) {
         router.push(href);
         return;
       }
-      if (reduced() || typeof document.startViewTransition !== 'function') {
+      // Safari's view-transition snapshots drop the Retro/Channel SVG blur, so the
+      // page flashes sharp and re-blurs on every route change. Skip the fade there.
+      const root = document.documentElement;
+      const safariFx =
+        CSS.supports('font', '-apple-system-body') &&
+        root.getAttribute('data-fx') !== 'off' &&
+        ['mac', 'wii'].includes(root.getAttribute('data-option'));
+      if (reduced() || safariFx || typeof document.startViewTransition !== 'function') {
         router.push(href);
         return;
       }

@@ -115,6 +115,21 @@ export default function AppearanceProvider({ children }) {
   useEffect(() => {
     if (!ready) return;
     const root = document.documentElement;
+    // Safari: switching into or out of the blurred themes (Retro/Channel) while
+    // colour transitions run makes animating pieces flash outside the blur, so
+    // the switch looks choppy. Snap that one switch instead.
+    const prev = root.getAttribute('data-option');
+    const blurred = (o) => o === 'mac' || o === 'wii';
+    if (
+      prev !== option &&
+      (blurred(prev) || blurred(option)) &&
+      CSS.supports('font', '-apple-system-body')
+    ) {
+      root.setAttribute('data-switching', '');
+      requestAnimationFrame(() =>
+        requestAnimationFrame(() => root.removeAttribute('data-switching'))
+      );
+    }
     root.setAttribute('data-option', option);
     root.setAttribute('data-theme', theme);
     root.setAttribute('data-fx', prefs.fx ? 'on' : 'off');
