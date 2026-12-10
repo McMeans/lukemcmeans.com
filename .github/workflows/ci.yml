@@ -57,6 +57,16 @@ jobs:
             echo "same=false" >> "$GITHUB_OUTPUT"
             echo "::notice::This PR changes .github/workflows/ci.yml, so the Claude review is skipped. It runs again once the change is on ${{ github.base_ref }}."
           fi
+      # Every run leaves a message on the PR: the review itself, or this note when it's skipped.
+      - name: Comment that the review was skipped
+        if: steps.wf.outputs.same != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr comment ${{ github.event.pull_request.number }} -R ${{ github.repository }} --body \
+            "## Verdict: Review skipped
+          Commit $SHA changes \`.github/workflows/ci.yml\`. The Claude review only runs a workflow identical to \`${{ github.base_ref }}\`'s, so it can't review this change. It runs on the next PR after this one merges."
       - if: steps.wf.outputs.same == 'true'
         uses: anthropics/claude-code-action@v1
         with:
