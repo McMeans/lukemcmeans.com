@@ -10,9 +10,6 @@ const nextConfig = {
   images: {
     formats: ['image/avif', 'image/webp'],
   },
-  experimental: {
-    optimizePackageImports: ['framer-motion', 'ogl'],
-  },
   async redirects() {
     return [
       {
