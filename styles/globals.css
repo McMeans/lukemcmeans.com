@@ -137,7 +137,7 @@
   color-scheme: dark;
 }
 
-/* Option 2 Light: Liquid Glass Hybrid (main Public Sans + #F4F6F8 dot field + #01714B brand) */
+/* Option 2 Light: Liquid Glass Hybrid (main Public Sans + #eef2f7 dot field + #01714B brand) */
 :root[data-option="glass"] {
   --font-display: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-body: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -148,8 +148,17 @@
   --r-plate: 24px;
   --r-ctrl: 12px;
 
-  --ground: #f4f6f8;
-  --ambient-bg: #f4f6f8;
+  --ground: #eef2f7;
+  --ambient-bg: #eef2f7;
+  /* Card material copied from main (the current site). */
+  --glass-shadow:
+    4px 4px 24px 0 rgba(31, 70, 110, 0.12),
+    inset 0 0 150px rgba(34, 201, 214, 0.06),
+    inset 0 0 4px 2px rgba(22, 36, 52, 0.07);
+  --glass-shadow-hover:
+    6px 8px 28px 0 rgba(31, 70, 110, 0.16),
+    inset 0 0 160px rgba(34, 201, 214, 0.08),
+    inset 0 0 5px 2px rgba(22, 36, 52, 0.1);
   --ambient-dot: #e3e8ed;
   --ink: #16202b;
   --ink-2: #394a5c;
@@ -169,17 +178,17 @@
   --btn-hover: #253445;
   --btn-fg: #f4f7fa;
   --org-filter: brightness(0);
-  --bar-bg: rgba(244, 246, 248, 0.92);
+  --bar-bg: rgba(238, 242, 247, 0.92);
   --bar-fg: #16202b;
   --bar-muted: #47586b;
   --bar-line: rgba(22, 36, 52, 0.14);
   color-scheme: light;
 }
 
-/* Option 2 Dark: Liquid Glass Hybrid (main obsidian #04070c dot field + teal/cyan glow) */
+/* Option 2 Dark: Liquid Glass Hybrid (main obsidian #070c14 dot field + teal/cyan glow) */
 :root[data-option="glass"][data-theme="dark"] {
-  --ground: #04070c;
-  --ambient-bg: #04070c;
+  --ground: #070c14;
+  --ambient-bg: #070c14;
   --ambient-dot: #121c28;
   --ink: #eaf1f8;
   --ink-2: #c2d0de;
@@ -210,12 +219,12 @@
   --glass-sheen-top: rgba(255, 255, 255, 0.045);
   --glass-shadow:
     4px 4px 24px 0 rgba(0, 0, 0, 0.28),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 0 4px 2px rgba(255, 255, 255, 0.12);
+    inset 0 0 150px rgba(34, 201, 214, 0.05),
+    inset 0 0 4px 2px rgba(255, 255, 255, 0.15);
   --glass-shadow-hover:
     6px 8px 28px 0 rgba(0, 0, 0, 0.36),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    inset 0 0 5px 2px rgba(255, 255, 255, 0.18);
+    inset 0 0 160px rgba(34, 201, 214, 0.07),
+    inset 0 0 5px 2px rgba(255, 255, 255, 0.22);
   --glass-tint: rgba(34, 201, 214, 0.045);
   --glass-btn-shadow:
     0 4px 6px rgba(0, 0, 0, 0.14),
@@ -2049,9 +2058,7 @@ a.about-logo-cell .about-logo-sub {
   z-index: 1;
   border-radius: inherit;
   pointer-events: none;
-  background:
-    linear-gradient(to bottom, var(--glass-sheen-top) 0%, transparent 65%),
-    radial-gradient(ellipse at 50% 0%, var(--glass-tint) 0%, transparent 72%);
+  background: linear-gradient(to bottom, var(--glass-sheen-top) 0%, transparent 100%);
 }
 :root[data-option="glass"] .spine-nav-link[aria-current="page"] > *,
 :root[data-option="glass"] .home-card > *,
@@ -2062,6 +2069,11 @@ a.about-logo-cell .about-logo-sub {
   z-index: 2;
 }
 
+/* Main's cards are clear tint, no frost: the waves show through crisp. */
+:root[data-option="glass"] :is(.spine-nav-link[aria-current="page"], .home-card, .clay-section, .contact-row, .paper-plate) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
 :root[data-option="glass"] .home-card {
   border-radius: var(--r-card);
   padding: var(--s-24);
