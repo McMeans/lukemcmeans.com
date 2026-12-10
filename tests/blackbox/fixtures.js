@@ -5,7 +5,17 @@ const base = require('@playwright/test');
 const { CoverageReport } = require('monocart-coverage-reports');
 const options = require('./coverage-options');
 
+// Third-party font sheets are stubbed so runs stay offline and repeatable.
+const FONT_HOSTS = /fonts\.(googleapis|gstatic)\.com/;
+
 const test = base.test.extend({
+  stubFonts: [
+    async ({ page }, use) => {
+      await page.route(FONT_HOSTS, (route) => route.fulfill({ status: 200, contentType: 'text/css', body: '' }));
+      await use();
+    },
+    { auto: true },
+  ],
   autoCoverage: [
     async ({ page, browserName }, use) => {
       const track = browserName === 'chromium';
