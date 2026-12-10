@@ -2,7 +2,7 @@ import { MathematicallyAliveMark } from './Icon';
 
 export default function ProjectIcon({ project, size = '' }) {
   return (
-    <span className={['p-icon', size, project.iconClass].filter(Boolean).join(' ')}>
+    <span className={['p-icon', size, project.iconClass].filter(Boolean).join(' ')} data-mark={project.slug}>
       {project.inlineSvg ? (
         <MathematicallyAliveMark />
       ) : (

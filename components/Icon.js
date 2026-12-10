@@ -91,10 +91,10 @@ export function MathematicallyAliveMark() {
   return (
     <svg viewBox="16 32 108 76" fill="none" aria-hidden="true">
       <g transform="rotate(-30 70 70)">
-        <path fill="#f4f7fa" d="M8 70 Q70 2 132 70 Q70 138 8 70 Z" />
-        <path stroke="#14213D" d="M22 54 Q24 70 22 86 M118 54 Q116 70 118 86" fill="none" strokeWidth="4" strokeLinecap="round" opacity="0.9" />
-        <path stroke="#14213D" d="M34 70 H54 L60 57 L68 86 L76 48 L83 70 H106" fill="none" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
-        <path stroke="#14213D" d="M40 63 V77 M47 63 V77 M90 63 V77 M98 63 V77" strokeWidth="4" strokeLinecap="round" />
+        <path className="ma-ball" fill="#f4f7fa" d="M8 70 Q70 2 132 70 Q70 138 8 70 Z" />
+        <path className="ma-line" stroke="#14213D" d="M22 54 Q24 70 22 86 M118 54 Q116 70 118 86" fill="none" strokeWidth="4" strokeLinecap="round" opacity="0.9" />
+        <path className="ma-line" stroke="#14213D" d="M34 70 H54 L60 57 L68 86 L76 48 L83 70 H106" fill="none" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" />
+        <path className="ma-line" stroke="#14213D" d="M40 63 V77 M47 63 V77 M90 63 V77 M98 63 V77" strokeWidth="4" strokeLinecap="round" />
       </g>
     </svg>
   );

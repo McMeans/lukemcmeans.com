@@ -3795,3 +3795,47 @@ a.about-logo-cell .about-logo-sub {
 :root:is([data-option="mac"], [data-option="wii"]) :is(input:not([type="checkbox"]):not([type="radio"]), textarea) {
   cursor: text;
 }
+
+/* ── Project logos: no tile, no border. Themes change only the shadow,
+   and light/dark only recolours the marks that need it. ─────────────── */
+.p-icon,
+.p-icon.light-tile,
+.p-icon.navy,
+.p-icon.forest,
+:root[data-option][data-theme] .p-icon {
+  background: none;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+.p-icon > img,
+.p-icon > svg,
+.p-icon.pad > img,
+.p-icon.pad > svg {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(var(--logo-shadow));
+}
+/* Jogspin is a full app icon: keep its own squircle, trim its built-in margin */
+.p-icon[data-mark="jogspin"] > img { transform: scale(1.12); }
+.p-icon[data-mark="loggd"] > img { width: 86%; height: 86%; }
+/* Light grounds: Mathematically Alive inverts to a navy ball, Loggd goes ink */
+:root:not([data-theme="dark"]) .p-icon .ma-ball { fill: #14213d; }
+:root:not([data-theme="dark"]) .p-icon .ma-line { stroke: #f4f7fa; }
+:root:not([data-theme="dark"]) .p-icon[data-mark="loggd"] > img {
+  filter: brightness(0) drop-shadow(var(--logo-shadow));
+  opacity: .88;
+}
+
+/* Per-theme shadow. Slate, Retro and AFTERTHOUGHT stay flat.
+   Shadows only ever darken: no white or light glows. */
+:root { --logo-shadow: 0 0 0 transparent; }
+:root[data-option="glass"] { --logo-shadow: 0 3px 8px rgba(31,70,110,.18); }
+/* Channel: soft, cool, rounded lift like Wii menu icons */
+:root[data-option="wii"] { --logo-shadow: 0 3px 6px rgba(90,110,135,.3); }
+:root[data-option="aero"] { --logo-shadow: 0 2px 6px rgba(0,50,90,.3); }
+/* Brutalist: flat, tight, no blur spread */
+:root[data-option="brutalv2"] { --logo-shadow: 0 2px 0 rgba(0,0,0,.18); }
+:root[data-theme="dark"]:is([data-option="glass"],[data-option="wii"],[data-option="aero"]) { --logo-shadow: 0 2px 6px rgba(0,0,0,.4); }
+:root[data-theme="dark"][data-option="brutalv2"] { --logo-shadow: 0 2px 0 rgba(0,0,0,.5); }
