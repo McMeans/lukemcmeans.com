@@ -1,23 +1,28 @@
 const { test, expect, visit } = require('./fixtures');
 
 // The visualization is its own Vercel project, proxied at /recamans by the
-// rewrites in next.config.js. These tests hit the live upstream app.
+// rewrites in next.config.js. In tests the proxy points at a local stub
+// (recamans-stub.js) that echoes the path and query it received.
 
-test('/recamans serves the proxied visualization and keeps the address', async ({ request }) => {
+const upstream = async (res) => (await res.text()).match(/<p id="upstream">([^<]*)<\/p>/)?.[1];
+
+test('/recamans is proxied to the app under the same path', async ({ request }) => {
   const res = await request.get('/recamans', { maxRedirects: 0 });
   expect(res.status()).toBe(200);
-  expect(await res.text()).toContain('/recamans/assets/');
+  expect(await upstream(res)).toBe('/recamans');
+});
+
+test('the proxy forwards asset paths and the query string', async ({ request }) => {
+  const asset = await request.get('/recamans/assets/index.js', { maxRedirects: 0 });
+  expect(await upstream(asset)).toBe('/recamans/assets/index.js');
+  const query = await request.get('/recamans?n=20&speed=2', { maxRedirects: 0 });
+  expect(await upstream(query)).toBe('/recamans?n=20&speed=2');
 });
 
 test('/recamans/ redirects to /recamans', async ({ request }) => {
   const res = await request.get('/recamans/', { maxRedirects: 0 });
   expect(res.status()).toBe(308);
   expect(res.headers().location).toBe('/recamans');
-});
-
-test('the proxy keeps the query string', async ({ request }) => {
-  const res = await request.get('/recamans?n=20', { maxRedirects: 0 });
-  expect(res.status()).toBe(200);
 });
 
 const STROKES = (page) =>

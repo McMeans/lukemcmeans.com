@@ -5,6 +5,8 @@
 const { defineConfig, devices } = require('@playwright/test');
 
 const PORT = Number(process.env.PORT || 3200);
+// Stand-in for the proxied Recamán app, so tests never leave localhost.
+const RECAMANS_PORT = PORT + 1;
 
 module.exports = defineConfig({
   testDir: 'tests/blackbox',
@@ -18,11 +20,18 @@ module.exports = defineConfig({
     trace: 'retain-on-failure',
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
-  webServer: {
-    command: `npm run build && npm run start -- -p ${PORT}`,
-    url: `http://localhost:${PORT}`,
-    env: { COVERAGE: '1' },
-    timeout: 240_000,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      command: `node tests/blackbox/recamans-stub.js ${RECAMANS_PORT}`,
+      url: `http://localhost:${RECAMANS_PORT}/recamans`,
+      reuseExistingServer: false,
+    },
+    {
+      command: `npm run build && npm run start -- -p ${PORT}`,
+      url: `http://localhost:${PORT}`,
+      env: { COVERAGE: '1', RECAMANS_ORIGIN: `http://localhost:${RECAMANS_PORT}` },
+      timeout: 240_000,
+      reuseExistingServer: false,
+    },
+  ],
 });

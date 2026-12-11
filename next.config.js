@@ -31,10 +31,12 @@ const nextConfig = {
   },
   // Recamán's sequence app is its own Vercel project (McMeans/recamans),
   // built with base /recamans/. Proxy it so it lives at /recamans.
+  // RECAMANS_ORIGIN lets the black-box tests point it at a local stub.
   async rewrites() {
+    const origin = process.env.RECAMANS_ORIGIN || 'https://recamans.vercel.app';
     return [
-      { source: '/recamans', destination: 'https://recamans.vercel.app/recamans' },
-      { source: '/recamans/:path*', destination: 'https://recamans.vercel.app/recamans/:path*' },
+      { source: '/recamans', destination: `${origin}/recamans` },
+      { source: '/recamans/:path*', destination: `${origin}/recamans/:path*` },
     ];
   },
 };
