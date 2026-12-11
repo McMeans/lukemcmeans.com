@@ -99,3 +99,17 @@ export function MathematicallyAliveMark() {
     </svg>
   );
 }
+
+/* Recamán's sequence mark: an "R" from a number line and two semicircle jumps. */
+export function RecamansMark() {
+  return (
+    <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+      <g transform="translate(-3 0)" strokeLinecap="round">
+        <path className="rc-line" stroke="#717a88" strokeWidth="2.7" d="M12 24H42" />
+        <path className="rc-stem" stroke="#1a2029" strokeWidth="6" d="M12 17V32" />
+        <path className="rc-arc" stroke="#243b6b" strokeWidth="6" d="M12 24A7 7 0 0 1 26 24" />
+        <path className="rc-arc" stroke="#243b6b" strokeWidth="6" d="M26 24A8 8 0 0 0 42 24" />
+      </g>
+    </svg>
+  );
+}
