@@ -84,7 +84,7 @@ export const PROJECTS = [
     hook: 'A simple rule that swings.',
     iconClass: 'pad',
     inlineSvg: 'recamans',
-    action: { label: 'Open the visualization', href: '/recamans/' },
+    action: { label: 'Open the visualization', href: '/recamans' },
     github: 'https://github.com/McMeans/recamans',
     desc: [
       'An interactive visualization of Recamán’s sequence: start at 0, step back n if that lands on a new positive number, otherwise step forward n. Each jump is drawn as a semicircle, alternating above and below a number line. Built in TypeScript with no framework. Fast, accessible, and mobile-first.',
