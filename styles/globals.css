@@ -3848,6 +3848,9 @@ a.about-logo-cell .about-logo-sub {
 /* Light grounds: Mathematically Alive inverts to a navy ball, Loggd goes ink */
 :root:not([data-theme="dark"]) .p-icon .ma-ball { fill: #14213d; }
 :root:not([data-theme="dark"]) .p-icon .ma-line { stroke: #f4f7fa; }
+:root[data-theme="dark"] .p-icon .rc-line { stroke: #6a7485; }
+:root[data-theme="dark"] .p-icon .rc-stem { stroke: #eaeef4; }
+:root[data-theme="dark"] .p-icon .rc-arc { stroke: #9cb8e8; }
 :root:not([data-theme="dark"]) .p-icon[data-mark="loggd"] > img {
   filter: brightness(0) drop-shadow(var(--logo-shadow));
   opacity: .88;

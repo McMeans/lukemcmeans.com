@@ -29,6 +29,14 @@ const nextConfig = {
       },
     ];
   },
+  // Recamán's sequence app is its own Vercel project (McMeans/recamans),
+  // built with base /recamans/. Proxy it so it lives at /recamans.
+  async rewrites() {
+    return [
+      { source: '/recamans', destination: 'https://recamans.vercel.app/recamans' },
+      { source: '/recamans/:path*', destination: 'https://recamans.vercel.app/recamans/:path*' },
+    ];
+  },
 };
 
 module.exports = nextConfig;
