@@ -98,10 +98,11 @@ test.describe('the train', () => {
     await button(page, 'Stop the train').focus();
     await page.keyboard.press('Enter');
     await expect(button(page, 'Play animation')).toBeVisible();
-    await page.waitForTimeout(1500);
-    was = await x();
-    await page.waitForTimeout(500);
-    expect(await x()).toBe(was);
+    await expect(async () => {
+      was = await x();
+      await page.waitForTimeout(500);
+      expect(await x()).toBe(was);
+    }).toPass({ timeout: 15_000 }); // it brakes first, for longer on a slow machine
     await button(page, 'Start the train').focus();
     await page.keyboard.press('Enter');
     await expect.poll(async () => Math.abs((await x()) - was)).toBeGreaterThan(4);
@@ -199,6 +200,18 @@ test.describe('looking around', () => {
     await page.keyboard.press('r');
     await expect.poll(async () => Math.abs((await box()).x - home.x)).toBeLessThan(1);
     await expect(reset(page)).toBeHidden();
+  });
+
+  test('a landmark behind the mountain loses its marker, and gets it back when it can be seen again', async ({ page }) => {
+    await calm(page);
+    await openIsland(page);
+    const marker = (name) => landmark(page, name).locator('.pip');
+    for (const name of ['Projects', 'Resume']) await expect(marker(name)).toHaveCSS('opacity', '0.55');
+    for (let i = 0; i < 13; i++) await page.keyboard.press('ArrowRight'); // round to the far side
+    for (const name of ['Projects', 'Resume']) await expect(marker(name)).toHaveCSS('opacity', '0');
+    await expect(marker('Education')).toHaveCSS('opacity', '0.55');
+    await page.keyboard.press('r');
+    for (const name of ['Projects', 'Resume']) await expect(marker(name)).toHaveCSS('opacity', '0.55');
   });
 
   test('the view holds its shape while the window is resized', async ({ page }) => {
@@ -336,6 +349,42 @@ test('Pause holds the whole picture still and Play sets it going', async ({ page
   await button(page, 'Play animation').click();
   await page.waitForTimeout(500);
   expect(await difference(page, await look(page, [640, 400], 250), still)).toBeGreaterThan(SAME);
+});
+
+/** How much neighbouring pixels differ across the island: lower is softer. */
+async function sharpness(page) {
+  const png = (await page.screenshot({ clip: { x: 240, y: 200, width: 800, height: 400 } })).toString('base64');
+  return page.evaluate(async (png) => {
+    const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());
+    const ink = new OffscreenCanvas(picture.width, picture.height).getContext('2d');
+    ink.drawImage(picture, 0, 0);
+    const { data } = ink.getImageData(0, 0, picture.width, picture.height);
+    let sum = 0;
+    for (let i = 4; i < data.length; i += 4) sum += Math.abs(data[i + 1] - data[i - 3]);
+    return sum / (data.length / 4);
+  }, png);
+}
+
+test('a machine that cannot keep up gets a softer picture, and Pause brings the sharp one back', async ({ page }) => {
+  test.setTimeout(60_000);
+  await page.addInitScript(() => {
+    const real = window.requestAnimationFrame.bind(window);
+    window.requestAnimationFrame = (f) => (window.__slow ? setTimeout(() => real(f), 40) : real(f));
+  });
+  await returning(page, { film: 'off' }); // its brushwork would hide the difference
+  await openIsland(page);
+  await button(page, 'Pause animation').click();
+  let sharp = 0;
+  await expect(async () => {
+    const was = sharp;
+    sharp = await sharpness(page);
+    expect(Math.abs(sharp - was)).toBeLessThan(0.02);
+  }).toPass({ intervals: [400] });
+  await page.evaluate(() => { window.__slow = true; });
+  await button(page, 'Play animation').click();
+  await expect.poll(() => sharpness(page), { timeout: 20_000 }).toBeLessThan(sharp * 0.85);
+  await button(page, 'Pause animation').click();
+  await expect.poll(() => sharpness(page), { timeout: 10_000 }).toBeGreaterThan(sharp * 0.94);
 });
 
 test('asking the device for less motion stops the island where it is', async ({ page }) => {

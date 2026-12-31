@@ -82,7 +82,7 @@ export default function SiteShell({ children, standalone = false }) {
 
   return (
     <NavContext.Provider value={go}>
-      <a className="skip-link" href="#main-content">
+      <a className="skip-link" href={home ? '#main-content' : '#content'}>
         Skip to content
       </a>
       <div id="intro" aria-hidden="true">
@@ -98,7 +98,7 @@ export default function SiteShell({ children, standalone = false }) {
           {home && children}
         </section>
         <IslandScene />
-        <div id="content" hidden={home}>
+        <div id="content" tabIndex={-1} hidden={home}>
           {!home && (
             <>
               <RouteLink href="/" className="icon panel-close" title="Close" aria-label="Close section">

@@ -81,6 +81,13 @@ test.describe('without scripts', () => {
     await expect(page.getByRole('link', { name: 'Open PDF' })).toBeVisible();
   });
 
+  test('the profile buttons do not float over the words of a section', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('.hud-right')).toBeVisible();
+    await page.goto('/experience');
+    await expect(page.locator('.hud-right')).toBeHidden();
+  });
+
   test('on a phone without scripts all header links wrap into view', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto('/');

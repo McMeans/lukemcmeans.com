@@ -84,14 +84,15 @@ test('a modified click on a menu link is left to the browser', async ({ page, co
   await expect(page).toHaveURL(/\/projects$/);
 });
 
-test('the skip link is the first stop and leads to the main content', async ({ page }) => {
+test('the skip link is the first stop and leads past the island to the section', async ({ page }) => {
   await openIsland(page, '/about');
   await page.keyboard.press('Tab');
   const skip = page.getByRole('link', { name: 'Skip to content' });
   await expect(skip).toBeFocused();
   await skip.press('Enter');
-  await expect(page).toHaveURL(/#main-content$/);
   await expect(heading(page, 'About')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: 'Close section' })).toBeFocused();
 });
 
 test('the name in the header leads home', async ({ page }) => {
