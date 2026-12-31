@@ -1,4 +1,4 @@
-const { test, expect, html, nav, heading, openIsland } = require('./fixtures');
+const { test, expect, html, nav, heading, landmark, openIsland, centre } = require('./fixtures');
 
 /** A browser with no WebGL at all. */
 const withoutGL = (page) =>
@@ -122,16 +122,33 @@ test('getting the graphics back brings the island back without the opening', asy
   await openIsland(page);
 });
 
-test('the island still loads where background workers are blocked', async ({ page }) => {
-  await page.addInitScript(() => {
-    window.Worker = class {
-      constructor() { setTimeout(() => this.onerror(new Event('error', { cancelable: true }))); }
-      terminate() {}
-    };
-  });
-  await openIsland(page, '/projects');
-  await expect(page.locator('#gl')).toBeVisible();
+test('pointing at the island while the graphics are lost breaks nothing', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openIsland(page);
+  const [x, y] = await centre(landmark(page, 'Education'));
+  await loseGraphics(page);
+  for (let i = 0; i < 5; i++) await page.mouse.move(x + i, y, { steps: 3 }); // an error here fails the test by itself
+  await expect(page.locator('#gl')).toBeHidden({ timeout: 8000 });
+  await page.locator('#home').getByRole('link', { name: /Loggd/ }).click();
+  await expect(page).toHaveURL(/\/projects#proj-loggd$/);
 });
+
+for (const how of ['fail to start', 'are refused outright']) {
+  test(`the island still loads where background workers ${how}`, async ({ page }) => {
+    await page.addInitScript((refused) => {
+      window.Worker = class {
+        constructor() {
+          if (refused) throw new DOMException('Blocked by policy', 'SecurityError');
+          setTimeout(() => this.onerror(new Event('error', { cancelable: true })));
+        }
+        postMessage() {}
+        terminate() {}
+      };
+    }, how === 'are refused outright');
+    await openIsland(page, '/projects');
+    await expect(page.locator('#gl')).toBeVisible();
+  });
+}
 
 test('when the island cannot be downloaded the site is still there as plain pages', async ({ page }) => {
   await page.route(/\/_next\/static\/chunks\/.*\.js/, async (route) => {

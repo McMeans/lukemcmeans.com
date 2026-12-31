@@ -1,4 +1,4 @@
-const { test, expect, html, returning, openIsland, centre, look, difference, SAME } = require('./fixtures');
+const { test, expect, html, wagon, returning, openIsland, centre, look, difference, SAME } = require('./fixtures');
 
 const button = (page, name) => page.getByRole('button', { name, exact: true });
 const ALL = ['Penguins', 'Scarecrow', 'Bonfire', 'Seaplane', 'Dolphins', 'Rain cloud', 'Duck family', 'Kite'];
@@ -30,6 +30,32 @@ for (const [season, names] of Object.entries(FINDS)) {
     await page.waitForTimeout(LONGEST - 4000);
   });
 }
+
+test('a background worker that dies half way leaves the train where it is and the finds of other seasons in place', async ({ page }) => {
+  await page.addInitScript(() => {
+    const Real = window.Worker;
+    window.Worker = class extends Real {
+      constructor(...args) {
+        super(...args);
+        let heard = 0;
+        this.addEventListener('message', (e) => { if (++heard > 1) e.stopImmediatePropagation(); }); // only its first message arrives
+        window.__killWorker = () => this.dispatchEvent(new ErrorEvent('error', { cancelable: true }));
+      }
+    };
+  });
+  await page.clock.setFixedTime(new Date('2027-02-10T12:00:00')); // no holiday near
+  await returning(page, { season: 'fall' });
+  await openIsland(page);
+  const car = wagon(page, /Loggd/);
+  const start = (await car.boundingBox()).x;
+  await expect.poll(async () => Math.abs((await car.boundingBox()).x - start)).toBeGreaterThan(30);
+  await button(page, 'Pause animation').click();
+  const [x] = await centre(car);
+  await page.evaluate(() => window.__killWorker());
+  await page.locator('#season').click();
+  await pressAndWatch(page, 'Penguins');
+  expect(Math.abs((await centre(car))[0] - x)).toBeLessThan(1);
+});
 
 test('without motion the bonfire just lights up', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });

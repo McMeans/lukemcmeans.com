@@ -235,6 +235,15 @@ test.describe('day and night', () => {
     await expect(html(page)).not.toHaveClass(/night/);
   });
 
+  test('a saved choice that makes no sense is ignored, and the device is followed', async ({ page }) => {
+    await returning(page, { light: 'banana' });
+    await page.emulateMedia({ colorScheme: 'dark' });
+    await openIsland(page);
+    await expect(html(page)).toHaveClass(/night/);
+    await page.emulateMedia({ colorScheme: 'light' });
+    await expect(html(page)).not.toHaveClass(/night/, { timeout: 8000 });
+  });
+
   test('the button turns day into night, and the choice outlasts a reload and the device setting', async ({ page }) => {
     await openIsland(page);
     const [x, y] = [640, 330];
