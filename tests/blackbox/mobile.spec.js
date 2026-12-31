@@ -134,10 +134,9 @@ test('scrolling past the island sleeps the 3D loop, and scrolling back wakes it'
           }, 400);
         }),
     );
-  expect(await frames()).toBeGreaterThan(0);
+  await expect.poll(frames).toBeGreaterThan(0);
   await page.evaluate(() => scrollTo(0, 900));
-  await page.waitForTimeout(200);
-  expect(await frames()).toBe(0);
+  await expect.poll(frames).toBe(0);
   // Header day/night toggle still works immediately while scrolled down
   await page.getByRole('button', { name: /Switch to (nighttime|daytime)/ }).click();
   await page.evaluate(() => scrollTo(0, 0));

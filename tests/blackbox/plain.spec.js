@@ -43,6 +43,17 @@ test('without WebGL day and night still change the page', async ({ page }) => {
   await expect.poll(colour).not.toBe(day);
 });
 
+for (const [name, without] of [['without WebGL', withoutGL], ['with software rendering', withSoftwareGL]]) {
+  test(`opening a section directly ${name} uses the plain section layout`, async ({ page }) => {
+    await without(page);
+    await page.goto('/about');
+    await expect(page.locator('#gl')).toBeHidden();
+    await expect(html(page)).toHaveClass(/inside/);
+    await expect(page.locator('.hud-right')).toBeHidden();
+    await expect(page.locator('header.bar')).toHaveCSS('position', 'sticky');
+  });
+}
+
 test('without WebGL the plain home page still scrolls with wheel and arrow keys', async ({ page }) => {
   await withoutGL(page);
   await page.setViewportSize({ width: 1280, height: 360 });
