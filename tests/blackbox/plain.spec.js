@@ -70,6 +70,17 @@ test('without WebGL the plain home page still scrolls with wheel and arrow keys'
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(afterDown);
 });
 
+test('without WebGL the skip link leaves the section heading clear of the sticky header', async ({ page }) => {
+  await withoutGL(page);
+  await page.goto('/projects');
+  await expect(page.locator('#gl')).toBeHidden();
+  await page.keyboard.press('Tab');
+  await page.getByRole('link', { name: 'Skip to content' }).press('Enter');
+  const header = await page.locator('header.bar').boundingBox();
+  const h1 = await heading(page, 'Projects').boundingBox();
+  expect(h1.y).toBeGreaterThanOrEqual(header.y + header.height);
+});
+
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false });
   test('home lists the projects and every section can be read', async ({ page }) => {
@@ -117,6 +128,21 @@ test('losing the graphics for good leaves plain pages where day and night still 
   await page.getByRole('button', { name: 'Switch to nighttime' }).click();
   await expect(html(page)).toHaveClass(/night/, { timeout: 8000 });
   await expect.poll(colour).not.toBe(day);
+});
+
+test('losing the graphics for good after orbiting brings back the home tagline', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openIsland(page);
+  const tagline = page.locator('.tagline');
+  await expect(tagline).toHaveCSS('opacity', '1');
+  await page.mouse.move(640, 420);
+  await page.mouse.down();
+  await page.mouse.move(820, 420, { steps: 8 });
+  await page.mouse.up();
+  await expect(tagline).toHaveCSS('opacity', '0');
+  await loseGraphics(page);
+  await expect(page.locator('#gl')).toBeHidden({ timeout: 8000 });
+  await expect(tagline).toHaveCSS('opacity', '1');
 });
 
 test('getting the graphics back brings the island back without the opening', async ({ page }) => {
