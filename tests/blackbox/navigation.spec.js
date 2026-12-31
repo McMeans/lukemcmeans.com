@@ -95,6 +95,20 @@ test('the skip link is the first stop and leads past the island to the section',
   await expect(page.getByRole('link', { name: 'Close section' })).toBeFocused();
 });
 
+for (const [from, title] of [['/about', 'About'], ['/', null]]) {
+  test(`Back still works after the skip link is used on ${from}`, async ({ page }) => {
+    await openIsland(page, from);
+    await page.keyboard.press('Tab');
+    await page.getByRole('link', { name: 'Skip to content' }).press('Enter');
+    await nav(page).getByRole('link', { name: 'Projects' }).click();
+    await expect(heading(page, 'Projects')).toBeVisible();
+    await page.goBack();
+    await expect(heading(page, 'Projects')).toBeHidden();
+    if (title) await expect(heading(page, title)).toBeVisible();
+    await expect(page).toHaveURL(new RegExp(`localhost:\\d+${from}$`));
+  });
+}
+
 test('the name in the header leads home', async ({ page }) => {
   await page.goto('/contact');
   await page.getByRole('link', { name: /Luke McMeans/ }).click();

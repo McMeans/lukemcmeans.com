@@ -80,9 +80,17 @@ export default function SiteShell({ children, standalone = false }) {
     };
   }, [go, show]);
 
+  // Moves without a new address: Next ignores Back to an address the browser added by itself
+  const skip = (e) => {
+    e.preventDefault();
+    const to = document.getElementById(home ? 'main-content' : 'content');
+    to.scrollIntoView();
+    to.focus({ preventScroll: true });
+  };
+
   return (
     <NavContext.Provider value={go}>
-      <a className="skip-link" href={home ? '#main-content' : '#content'}>
+      <a className="skip-link" href={home ? '#main-content' : '#content'} onClick={skip}>
         Skip to content
       </a>
       <div id="intro" aria-hidden="true">

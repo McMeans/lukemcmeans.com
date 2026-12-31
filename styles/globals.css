@@ -481,7 +481,8 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
 }
 .hud-left { left: var(--pad); }
 .hud-right { right: var(--pad); }
-.inside .hud-left, .inside .hud-right, :root:not(.js):has(#content:not([hidden])) .hud-right { display: none; }
+.inside .hud-left, .inside .hud-right { display: none; }
+:root:not(.js):has(#content:not([hidden])) .hud-right { display: none; }
 
 .hud-pill, .hud-hint { --ink: var(--cream); --focus: var(--cream); color: var(--cream); filter: drop-shadow(0 1px 3px #0a141acc); }
 /* No island, or no scripts to run it: nothing to orbit, pause or press, so the pages stand on their own */
