@@ -236,13 +236,13 @@ p.res-meta { margin: 0; }
 }
 :root:not(.inside) .name span { color: var(--sky-sub); }
 
-html { background: var(--top); }
+html { background: var(--top); overflow-x: clip; }
 body {
   margin: 0;
   color: var(--ink);
   font: 16px/1.5 var(--font-display);
   min-height: 100svh;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 a, button { color: inherit; font: inherit; touch-action: manipulation; }
 button { border: 0; padding: 0; background: none; cursor: pointer; }
@@ -288,7 +288,7 @@ header.bar:before {
 .inside header.bar { position: sticky; top: 0; }
 .inside header.bar:before {
   inset: -100vh 0 -16px;
-  background: linear-gradient(var(--top) calc(24vh + 76%), transparent);
+  background: linear-gradient(var(--top) calc(100% - 20px), transparent);
 }
 .name { display: flex; flex-direction: column; justify-content: center; min-height: 48px; text-decoration: none; line-height: 1.25; }
 .name b { font-size: clamp(20px, 1.75vw, 24px); font-weight: 750; letter-spacing: -0.015em; }
@@ -597,14 +597,15 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
 .docked .org-grid { grid-template-columns: 1fr; }
 .docked .hud-right { display: none; }
 .docked .hud-hint { display: none; }
-.sheet header.bar { position: sticky; top: 0; }
-.sheet header.bar:before { opacity: 1; inset: -100vh 0 -12px; background: linear-gradient(var(--top) calc(20vh + 80%), transparent); }
+.sheet header.bar { position: fixed; top: 0; left: 0; right: 0; }
+.sheet header.bar:before { opacity: 1; inset: -100vh 0 -12px; background: linear-gradient(var(--top) calc(100% - 18px), transparent); }
+.sheet main { padding-top: 44svh; }
 .sheet.docked #content {
   position: relative;
   inset: auto;
   width: auto;
-  margin-top: calc(44svh - 72px);
-  min-height: 60svh;
+  margin-top: 0;
+  min-height: max(68lvh, 320px);
   padding: 96px 20px 48px;
   overflow: visible;
   background: linear-gradient(transparent, var(--top) 88px);
@@ -612,6 +613,7 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
 }
 /* The same paper behind the panel, fixed to the screen: a phone lets the page be pulled past its end, where it paints nothing of the page itself */
 .sheet #scene:after { opacity: 1; background: linear-gradient(transparent calc(44svh + 10px), var(--top) calc(44svh + 110px)); }
+.sheet.covered #scene:after { background: var(--top); }
 .sheet .panel-close { position: absolute; top: 88px; right: 16px; float: none; margin: 0; translate: none; }
 .sheet .hud-left { display: none; }
 @media (min-width: 480px) { .sheet .page-head-row { padding-right: 52px; } } /* room for the X beside the buttons; narrower, they sit under the heading */
@@ -717,10 +719,10 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
 #intro path:nth-child(3) { animation-duration: 460ms; animation-delay: 690ms; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 header.bar, #home, #spots, .hud-left, .hud-right { transition: opacity 700ms var(--ease); }
-.intro:not(.late) :is(header.bar, #home, .hud-right), .intro :is(#spots, .hud-left) { opacity: 0; transition: none; }
+.intro:not(.late) :is(header.bar, .hud-right), .intro :is(#home, #spots, .hud-left) { opacity: 0; transition: none; }
 .intro:not(.late) :is(header.bar, .hud-right), .intro :is(#scene, .hud-left) { pointer-events: none; }
-/* A slow connection or machine: the page does not wait for the island to be usable */
-.intro.late :is(header.bar, #home, .hud-right) { z-index: 21; }
+/* A slow connection or machine: the header stays usable without putting body copy over the blank opening */
+.intro.late :is(header.bar, .hud-right) { z-index: 21; }
 .intro.late .hud-right .hud-pill { --cream: var(--ink); filter: none; } /* on paper, not on the sea */
 
 /* Without the opening, the island fades in over the sky colour once its first frame is ready */

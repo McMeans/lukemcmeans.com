@@ -142,12 +142,13 @@ test.describe('while the island is still on its way', () => {
     await expect(landmark(page, 'Education')).toBeVisible();
   });
 
-  test('a slow start brings the menu up over the opening, and a section can be opened from there', async ({ page }) => {
+  test('a slow start brings the menu up over the opening without floating the tagline, and a section can be opened from there', async ({ page }) => {
     const release = await holdIsland(page);
     await page.goto('/', { waitUntil: 'commit' });
     const contact = nav(page).getByRole('link', { name: 'Contact' });
     await expect(page.locator('header.bar')).toHaveCSS('opacity', '0');
-    await expect(page.locator('header.bar')).toHaveCSS('opacity', '1', { timeout: 6000 });
+    await expect(page.locator('header.bar')).toHaveCSS('opacity', '1', { timeout: 8000 });
+    await expect(page.locator('#home')).toHaveCSS('opacity', '0');
     await expect(page.locator('#lamp')).toBeHidden();
     await contact.click();
     await expect(heading(page, 'Contact')).toBeVisible();

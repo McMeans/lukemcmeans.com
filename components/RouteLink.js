@@ -11,5 +11,5 @@ export default function RouteLink({ href, ...rest }) {
     e.preventDefault();
     go(href, e.currentTarget);
   };
-  return <Link href={href} scroll={false} onClick={onClick} {...rest} />;
+  return <Link href={href} prefetch={false} scroll={false} onClick={onClick} {...rest} />;
 }

@@ -98,14 +98,16 @@ test('the X stays clear of the resume buttons at every width', async ({ page }) 
   }
 });
 
-test('pulling the page past its end shows more of its own colour, not the island', async ({ page }) => {
+test('pulling a section past its top or bottom shows its own colour, not the island', async ({ page }) => {
   await openIsland(page, '/experience');
+  await expect(page.locator('header.bar')).toHaveCSS('position', 'fixed');
+  await expect(page.locator('body')).toHaveCSS('overflow-y', 'visible');
   await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
-  // Chromium has no rubber band, so lift the page the way a phone does
-  await page.addStyleTag({ content: '#content { transform: translateY(-180px); }' });
+  // Chromium has no rubber band, so lift the sheet far past its end the way a phone does
+  await page.addStyleTag({ content: '#content { transform: translateY(-440px); }' });
   await page.waitForTimeout(400);
   const strip = (y) => page.screenshot({ clip: { x: 0, y, width: 390, height: 60 } });
-  const below = await strip(700);
+  const below = await strip(440);
   expect(await difference(page, below, await strip(780))).toBe(0);
   expect(new Set(await page.evaluate(async (png) => {
     const picture = await createImageBitmap(await (await fetch(`data:image/png;base64,${png}`)).blob());

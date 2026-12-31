@@ -155,6 +155,23 @@ test('getting the graphics back brings the island back without the opening', asy
   await openIsland(page);
 });
 
+test('losing the graphics while the tab is in the background waits until the visitor returns', async ({ page }) => {
+  await openIsland(page);
+  await page.evaluate(() => {
+    let hid = true;
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => hid });
+    window.__show = () => {
+      hid = false;
+      document.dispatchEvent(new Event('visibilitychange'));
+    };
+  });
+  await loseGraphics(page);
+  await page.waitForTimeout(4500);
+  await expect(html(page)).not.toHaveClass(/no-gl/);
+  await page.evaluate(() => window.__show());
+  await expect(page.locator('#gl')).toBeHidden({ timeout: 8000 });
+});
+
 test('pointing at the island while the graphics are lost breaks nothing', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await openIsland(page);
