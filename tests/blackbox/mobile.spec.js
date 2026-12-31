@@ -115,3 +115,31 @@ test('pulling the page past its end shows more of its own colour, not the island
     return Array.from({ length: data.length / 4 }, (_, i) => data.slice(i * 4, i * 4 + 3).join());
   }, below.toString('base64'))).size, 'colours below the end of the page').toBe(1);
 });
+
+test('scrolling past the island sleeps the 3D loop, and scrolling back wakes it', async ({ page }) => {
+  await openIsland(page, '/resume');
+  const frames = async () =>
+    page.evaluate(
+      () =>
+        new Promise((resolve) => {
+          const orig = WebGL2RenderingContext.prototype.drawArrays;
+          let calls = 0;
+          WebGL2RenderingContext.prototype.drawArrays = function (...a) {
+            calls++;
+            return orig.apply(this, a);
+          };
+          setTimeout(() => {
+            WebGL2RenderingContext.prototype.drawArrays = orig;
+            resolve(calls);
+          }, 400);
+        }),
+    );
+  expect(await frames()).toBeGreaterThan(0);
+  await page.evaluate(() => scrollTo(0, 900));
+  await page.waitForTimeout(200);
+  expect(await frames()).toBe(0);
+  // Header day/night toggle still works immediately while scrolled down
+  await page.getByRole('button', { name: /Switch to (nighttime|daytime)/ }).click();
+  await page.evaluate(() => scrollTo(0, 0));
+  await expect.poll(frames).toBeGreaterThan(0);
+});
