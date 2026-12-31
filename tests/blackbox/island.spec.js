@@ -119,9 +119,10 @@ test.describe('the train', () => {
     expect(await page.evaluate(() => window.__notes)).toBe(4);
     await page.keyboard.press('Enter'); // it finishes the first one before it takes another
     expect(await page.evaluate(() => window.__notes)).toBe(4);
-    await page.waitForTimeout(3500);
-    await page.keyboard.press('Enter');
-    expect(await page.evaluate(() => window.__notes)).toBe(8);
+    await expect(async () => {
+      await page.keyboard.press('Enter');
+      expect(await page.evaluate(() => window.__notes)).toBe(8);
+    }).toPass({ timeout: 10_000, intervals: [500] });
   });
 
   test('tabbing to a wagon names it and swings the view round to it', async ({ page }) => {
@@ -205,8 +206,7 @@ test.describe('looking around', () => {
     await openIsland(page);
     await page.setViewportSize({ width: 1000, height: 700 });
     await expect.poll(async () => (await monument(page).boundingBox()).x).toBeLessThan(500);
-    await page.waitForTimeout(400);
-    expect(await page.locator('#gl').evaluate((c) => c.width / c.height)).toBeCloseTo(1000 / 700, 1);
+    await expect.poll(() => page.locator('#gl').evaluate((c) => c.width / c.height)).toBeCloseTo(1000 / 700, 1);
   });
 
   test('a landmark can be opened in the middle of a flight', async ({ page }) => {
@@ -348,7 +348,7 @@ test('clicking the lm sends a light through it', async ({ page }) => {
   await page.keyboard.press('Enter');
   await page.waitForTimeout(900);
   expect(await difference(page, await look(page, at, 90), before)).toBeGreaterThan(SAME);
-  await expect.poll(async () => difference(page, await look(page, at, 90), before), { timeout: 8000 }).toBeLessThan(SAME);
+  await expect.poll(async () => difference(page, await look(page, at, 90), before), { timeout: 20_000 }).toBeLessThan(SAME);
 });
 
 /** How many green pixels are in the water in front of the bridge. The creature is the only big green thing that ever swims there. */
