@@ -43,6 +43,22 @@ test('without WebGL day and night still change the page', async ({ page }) => {
   await expect.poll(colour).not.toBe(day);
 });
 
+test('without WebGL the plain home page still scrolls with wheel and arrow keys', async ({ page }) => {
+  await withoutGL(page);
+  await page.setViewportSize({ width: 1280, height: 360 });
+  await page.goto('/');
+  await expect(page.locator('#gl')).toBeHidden();
+  await page.mouse.move(40, 260); // blank margin beside the project list
+  await page.mouse.wheel(0, 80);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  const afterWheel = await page.evaluate(() => window.scrollY);
+  await page.keyboard.press('ArrowDown');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(afterWheel);
+  const afterDown = await page.evaluate(() => window.scrollY);
+  await page.keyboard.press('ArrowUp');
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(afterDown);
+});
+
 test.describe('without scripts', () => {
   test.use({ javaScriptEnabled: false });
   test('home lists the projects and every section can be read', async ({ page }) => {
@@ -52,6 +68,16 @@ test.describe('without scripts', () => {
     await nav(page).getByRole('link', { name: 'Resume' }).click();
     await expect(heading(page, 'Resume')).toBeVisible();
     await expect(page.getByRole('link', { name: 'Open PDF' })).toBeVisible();
+  });
+
+  test('on a phone without scripts all header links wrap into view', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goto('/');
+    for (const label of ['Projects', 'Experience', 'Education', 'About', 'Contact', 'Resume']) {
+      const box = await nav(page).getByRole('link', { name: label }).boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(390);
+    }
   });
 });
 

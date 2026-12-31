@@ -10,7 +10,7 @@ Every change to what a visitor sees or can do ships with black-box tests in the 
 
 - Tests live in `tests/blackbox` and use Playwright against the production build. They import only `tests/blackbox/fixtures.js`, which records browser coverage; never import app code.
 - Drive the site the way a visitor would (open a page, click, change viewport, color scheme, reduced motion, user agent, or saved localStorage) and assert on what they see or get (text, roles, URLs, status codes, attributes).
-- Stub only third-party sites with `page.route`, so tests never leave localhost. Never stub or mock the app.
+- Stub only third-party sites with `page.route`, so tests never leave localhost. Never stub or mock app responses (delaying or aborting a chunk request to simulate a slow or failed download is fine).
 - Don't export or expose anything (for example on `window`) just to test it. If a visitor can't reach code, question whether it should exist.
 - Name tests after the behavior: `"Chromium visitors are sent to the Chrome Web Store"`.
 - Bug fix: first write a black-box test that reproduces the bug, then fix it.

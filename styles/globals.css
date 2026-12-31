@@ -487,7 +487,12 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
 /* No island, or no scripts to run it: nothing to orbit, pause or press, so the pages stand on their own */
 :is(.no-gl, :root:not(.js)) :is(.hud-left, #gl, #scene:before, #orb, #mark3d, #spots, #secrets, #train),
 :is(.no-gl, :root:not(.js)) #scene:before { display: none; }
-:root:not(.js) .tools, .no-gl .tools:has(#lamp:empty) { display: none; } /* nothing there to answer them */
+:is(.no-gl, :root:not(.js)) #scene { pointer-events: none; }
+:root:not(.js) .tools, .tools:has(#lamp:empty) { display: none; } /* nothing there to answer them */
+:root:not(.js) header.bar { flex-wrap: wrap; row-gap: 4px; }
+:root:not(.js) .menu { max-width: 100%; margin-right: 0; }
+:root:not(.js) nav { flex-wrap: wrap; gap: 0 12px; }
+:root:not(.js) nav a { padding: 0; }
 .home-list { display: none; }
 :is(.no-gl, :root:not(.js)) .home-list { display: grid; gap: 4px; width: fit-content; max-width: calc(100% - 40px); margin: 40px auto 96px; padding: 0; list-style: none; pointer-events: auto; }
 :is(.no-gl, :root:not(.js)) .tagline { position: static; padding-top: 24px; }

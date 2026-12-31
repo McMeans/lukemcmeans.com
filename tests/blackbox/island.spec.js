@@ -19,16 +19,23 @@ test('a key press hurries the opening along', async ({ page }) => {
   await islandReady(page);
 });
 
-test('reduced motion skips the opening and starts with everything still', async ({ page }) => {
+test('reduced motion skips the opening and starts with everything still, and Play lets the visitor start it', async ({ page }) => {
   await calm(page);
   await page.goto('/');
   await expect(page.locator('#intro')).toBeHidden();
   await islandReady(page);
   await expect(button(page, 'Play animation')).toBeVisible();
-  const [x, y] = await centre(wagon(page, /Loggd/));
+  const car = wagon(page, /Loggd/);
+  const [x, y] = await centre(car);
   const before = await look(page, [x, y]);
   await page.waitForTimeout(600);
   expect(await difference(page, await look(page, [x, y]), before)).toBeLessThan(SAME);
+  const was = (await car.boundingBox()).x;
+  await button(page, 'Play animation').click();
+  await expect(button(page, 'Pause animation')).toBeVisible();
+  await expect.poll(async () => Math.abs((await car.boundingBox()).x - was)).toBeGreaterThan(4);
+  await button(page, 'Pause animation').click();
+  await expect(button(page, 'Play animation')).toBeVisible();
 });
 
 test.describe('landmarks', () => {

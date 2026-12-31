@@ -133,10 +133,12 @@ test.describe('while the island is still on its way', () => {
     const contact = nav(page).getByRole('link', { name: 'Contact' });
     await expect(page.locator('header.bar')).toHaveCSS('opacity', '0');
     await expect(page.locator('header.bar')).toHaveCSS('opacity', '1', { timeout: 6000 });
+    await expect(page.locator('#lamp')).toBeHidden();
     await contact.click();
     await expect(heading(page, 'Contact')).toBeVisible();
     release();
     await islandReady(page);
+    await expect(page.locator('#lamp')).toBeVisible();
     await expect(heading(page, 'Contact')).toBeVisible();
   });
 });
