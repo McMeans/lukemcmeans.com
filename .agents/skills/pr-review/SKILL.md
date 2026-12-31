@@ -20,19 +20,22 @@ Rank by severity. Only report things you can point at a line for.
 - A page, redirect, `llms.txt` or the 404 that breaks, changes status code, or loses its title or metadata.
 - Server-only data or secrets reaching client components.
 - Links to projects, the resume PDF or contact channels that point somewhere wrong.
+- Resume facts that no longer match between `content/resume.js`, `content/agentNote.js` (`/llms.txt`) and `public/LukeMcMeans_Resume.pdf`.
 
 **Client code (`components/`, `lib/`)**
 - Hydration mismatches (server and client render differently), errors thrown in the browser, effects or listeners that never clean up, timers or animation frames left running.
 - Day and night, seasons and holidays: something that only works in one of them (`?holiday=<name>` previews a holiday). Saved preferences in localStorage that don't round-trip or break on bad stored data.
 - Reduced motion ignored; WebGL/canvas work with no fallback when the context fails.
+- The island's fallbacks: a worker that is refused, fails, or dies half way; graphics lost for a moment or for good. Controls that stay on screen must still work afterwards.
 - Accessibility: missing labels on icon buttons, focus lost on navigation or dialogs, keyboard traps.
 - Browser differences, Safari especially (WebGL, backdrop-filter, SVG filters).
 
-**Tests (from CLAUDE.md)**
+**Tests (from AGENTS.md)**
 - New or changed visitor-facing behavior with no test in `tests/blackbox`: flag it.
-- A black-box test importing app code, reaching into React state, or stubbing the app instead of only third-party sites: flag it.
+- A black-box test importing app code, reaching into React state, or faking what the app answers instead of only third-party sites: flag it. Delaying or aborting a script download, or a missing or failing browser feature, is allowed.
+- A fixed `waitForTimeout` before checking that something happened, where `expect.poll` or `toPass` would do: flag it. Before checking that nothing changed, it's fine.
 - Something exported or exposed on `window` only so a test could reach it: flag it.
-- Run `.claude/skills/coverage-gate/gate.sh` and include the result.
+- Run `scripts/coverage-gate.sh` and include the result.
 
 ## 3. Output
 

@@ -1,7 +1,7 @@
 // Black-box tests: drive the production build in a real browser, the way a
 // visitor would. Coverage of components/ and lib/ comes from Chromium's V8
 // coverage (see tests/blackbox/fixtures.js); the gate lives in
-// .claude/skills/coverage-gate/gate.sh.
+// scripts/coverage-gate.sh.
 const { defineConfig, devices } = require('@playwright/test');
 
 const PORT = Number(process.env.PORT || 3200);

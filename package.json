@@ -5,7 +5,7 @@
     "dev": "next dev",
     "start": "next start",
     "test": "playwright test",
-    "gate": ".claude/skills/coverage-gate/gate.sh"
+    "gate": "scripts/coverage-gate.sh"
   },
   "dependencies": {
     "next": "15.5.29",

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
 # Black-box coverage gate: line coverage of components/ and lib/ reached by the
 # Playwright tests in tests/blackbox, which drive the production build in
-# Chromium. Usage: gate.sh [threshold-percent]
+# Chromium. Usage: coverage-gate.sh [threshold-percent]
 # Runs the whole suite, so a passing gate means every test passed.
 set -euo pipefail
 
-THRESHOLD="${1:-${COVERAGE_THRESHOLD:-93}}"
+THRESHOLD="${1:-${COVERAGE_THRESHOLD:-96}}"
 ROOT="$(git -C "$(dirname "$0")" rev-parse --show-toplevel)"
 cd "$ROOT"
 
