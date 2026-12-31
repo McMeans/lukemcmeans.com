@@ -23,7 +23,7 @@ Rank by severity. Only report things you can point at a line for.
 
 **Client code (`components/`, `lib/`)**
 - Hydration mismatches (server and client render differently), errors thrown in the browser, effects or listeners that never clean up, timers or animation frames left running.
-- Themes and color schemes: something that only works in light or dark, or in one theme. Saved preferences in localStorage that don't round-trip or break on bad stored data.
+- Day and night, seasons and holidays: something that only works in one of them (`?holiday=<name>` previews a holiday). Saved preferences in localStorage that don't round-trip or break on bad stored data.
 - Reduced motion ignored; WebGL/canvas work with no fallback when the context fails.
 - Accessibility: missing labels on icon buttons, focus lost on navigation or dialogs, keyboard traps.
 - Browser differences, Safari especially (WebGL, backdrop-filter, SVG filters).

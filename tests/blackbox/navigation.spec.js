@@ -1,0 +1,142 @@
+const { test, expect, html, nav, heading, landmark, openIsland, islandReady } = require('./fixtures');
+
+test('the menu changes section in place and moves focus to the heading', async ({ page }) => {
+  await openIsland(page);
+  await page.evaluate(() => { window.__sameDocument = true; });
+  await nav(page).getByRole('link', { name: 'Experience' }).click();
+  await expect(page).toHaveURL(/\/experience$/);
+  await expect(page).toHaveTitle('Experience | Luke McMeans');
+  await expect(heading(page, 'Experience')).toBeFocused();
+  await nav(page).getByRole('link', { name: 'About' }).click();
+  await expect(heading(page, 'About')).toBeFocused();
+  await page.getByRole('link', { name: 'Read experience' }).click();
+  await expect(heading(page, 'Experience')).toBeFocused();
+  expect(await page.evaluate(() => window.__sameDocument)).toBe(true);
+});
+
+test('Close and Escape both go home and give focus back to the link that opened the section', async ({ page }) => {
+  await openIsland(page);
+  const about = nav(page).getByRole('link', { name: 'About' });
+  await about.click();
+  await page.getByRole('link', { name: 'Close section' }).click();
+  await expect(page).toHaveURL(/localhost:\d+\/$/);
+  await expect(about).toBeFocused();
+  await about.click();
+  await expect(heading(page, 'About')).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(heading(page, 'About')).toBeHidden();
+  await expect(about).toBeFocused();
+});
+
+test('closing a section opened by its own address goes home', async ({ page }) => {
+  await openIsland(page, '/education');
+  await page.getByRole('link', { name: 'Close section' }).click();
+  await expect(page).toHaveURL(/localhost:\d+\/$/);
+  await expect(heading(page, 'Luke McMeans')).toBeFocused();
+});
+
+test('Back and Forward move between sections', async ({ page }) => {
+  await openIsland(page);
+  await nav(page).getByRole('link', { name: 'Resume' }).click();
+  await expect(heading(page, 'Resume')).toBeVisible();
+  await nav(page).getByRole('link', { name: 'Contact' }).click();
+  await expect(heading(page, 'Contact')).toBeVisible();
+  await page.goBack();
+  await expect(heading(page, 'Resume')).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('#content')).toBeHidden();
+  await page.goForward();
+  await expect(heading(page, 'Resume')).toBeVisible();
+});
+
+test('the link of the open section stays on it and goes back to its top', async ({ page }) => {
+  await openIsland(page, '/projects');
+  const panel = page.locator('#content');
+  await panel.evaluate((el) => el.scrollTo(0, 900));
+  await nav(page).getByRole('link', { name: 'Projects' }).click();
+  await expect(page).toHaveURL(/\/projects$/);
+  await expect.poll(() => panel.evaluate((el) => el.scrollTop)).toBe(0);
+});
+
+test('a link to one project opens the list at that project', async ({ page }) => {
+  await page.goto('/projects#proj-loggd');
+  await expect(page.locator('#proj-loggd').getByRole('heading', { name: 'Loggd' })).toBeInViewport();
+  await expect(page.locator('#proj-loggd')).toHaveClass(/picked/);
+});
+
+test('Back between two projects returns to the first one', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openIsland(page, '/projects#proj-jogspin');
+  await page.evaluate(() => { location.hash = '#proj-recamans'; });
+  await expect(page.locator('#proj-recamans')).toHaveClass(/picked/);
+  await page.goBack();
+  await expect(page.locator('#proj-jogspin')).toHaveClass(/picked/);
+  await expect(page.locator('#proj-jogspin')).toBeFocused();
+});
+
+test('a modified click on a menu link is left to the browser', async ({ page, context }) => {
+  await page.goto('/projects');
+  const opened = context.waitForEvent('page');
+  await nav(page).getByRole('link', { name: 'Contact' }).click({ modifiers: ['ControlOrMeta'] });
+  const tab = await opened;
+  await tab.waitForLoadState();
+  expect(tab.url()).toMatch(/\/contact$/);
+  await expect(page).toHaveURL(/\/projects$/);
+});
+
+test('the skip link is the first stop and leads to the main content', async ({ page }) => {
+  await openIsland(page, '/about');
+  await page.keyboard.press('Tab');
+  const skip = page.getByRole('link', { name: 'Skip to content' });
+  await expect(skip).toBeFocused();
+  await skip.press('Enter');
+  await expect(page).toHaveURL(/#main-content$/);
+  await expect(heading(page, 'About')).toBeVisible();
+});
+
+test('the name in the header leads home', async ({ page }) => {
+  await page.goto('/contact');
+  await page.getByRole('link', { name: /Luke McMeans/ }).click();
+  await expect(page).toHaveURL(/localhost:\d+\/$/);
+});
+
+test.describe('while the island is still on its way', () => {
+  /** Holds back the island's own file, like a slow connection would. Returns a function that lets it through. */
+  async function holdIsland(page) {
+    let release;
+    const held = new Promise((r) => { release = r; });
+    await page.route(/\/_next\/static\/chunks\/.*\.js/, async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      if (body.includes('gl_Position')) await held;
+      await route.fulfill({ response, body });
+    });
+    return release;
+  }
+
+  test('sections open, and the island joins them when it arrives', async ({ page }) => {
+    const release = await holdIsland(page);
+    await page.goto('/projects');
+    await nav(page).getByRole('link', { name: 'Contact' }).click();
+    await expect(heading(page, 'Contact')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(page).toHaveURL(/localhost:\d+\/$/);
+    await expect(html(page)).not.toHaveClass(/scene-ready/);
+    release();
+    await islandReady(page);
+    await expect(landmark(page, 'Education')).toBeVisible();
+  });
+
+  test('a slow start brings the menu up over the opening, and a section can be opened from there', async ({ page }) => {
+    const release = await holdIsland(page);
+    await page.goto('/', { waitUntil: 'commit' });
+    const contact = nav(page).getByRole('link', { name: 'Contact' });
+    await expect(page.locator('header.bar')).toHaveCSS('opacity', '0');
+    await expect(page.locator('header.bar')).toHaveCSS('opacity', '1', { timeout: 6000 });
+    await contact.click();
+    await expect(heading(page, 'Contact')).toBeVisible();
+    release();
+    await islandReady(page);
+    await expect(heading(page, 'Contact')).toBeVisible();
+  });
+});

@@ -1,4 +1,4 @@
-const { test, expect, visit } = require('./fixtures');
+const { test, expect, returning, wagon, openIsland } = require('./fixtures');
 
 // The visualization is its own Vercel project, proxied at /recamans by the
 // rewrites in next.config.js. In tests the proxy points at a local stub
@@ -29,7 +29,7 @@ const STROKES = (page) =>
   page.locator('#proj-recamans .p-icon path').evaluateAll((paths) => paths.map((p) => getComputedStyle(p).stroke));
 
 test('the Projects page shows the Recamán card with its links', async ({ page }) => {
-  await visit(page, '/projects');
+  await page.goto('/projects');
   const card = page.locator('#proj-recamans');
   await expect(card.getByRole('heading', { name: 'Recamán’s Sequence' })).toBeVisible();
   await expect(card.getByText('A simple rule that swings.')).toBeVisible();
@@ -40,29 +40,23 @@ test('the Projects page shows the Recamán card with its links', async ({ page }
   );
 });
 
-test('the Recamán mark keeps its light colors in the light site theme, even on a dark OS', async ({ page }) => {
+test('the Recamán mark keeps its daytime colors by day, even on a dark device', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'dark' });
-  await visit(page, '/projects', { mode: 'light' });
-  expect(await STROKES(page)).toEqual([
-    'rgb(113, 122, 136)',
-    'rgb(26, 32, 41)',
-    'rgb(36, 59, 107)',
-    'rgb(36, 59, 107)',
-  ]);
+  await returning(page, { light: 'day' });
+  await page.goto('/projects');
+  expect(await STROKES(page)).toEqual(['rgb(113, 122, 136)', 'rgb(26, 32, 41)', 'rgb(36, 59, 107)', 'rgb(36, 59, 107)']);
 });
 
-test('the Recamán mark uses its dark colors in the dark site theme', async ({ page }) => {
-  await page.emulateMedia({ colorScheme: 'light' });
-  await visit(page, '/projects', { mode: 'dark' });
-  expect(await STROKES(page)).toEqual([
-    'rgb(106, 116, 133)',
-    'rgb(234, 238, 244)',
-    'rgb(156, 184, 232)',
-    'rgb(156, 184, 232)',
-  ]);
+test('the Recamán mark uses its light colors at night', async ({ page }) => {
+  await returning(page, { light: 'night' });
+  await page.goto('/projects');
+  expect(await STROKES(page)).toEqual(['rgb(159, 178, 192)', 'rgb(238, 243, 247)', 'rgb(159, 198, 232)', 'rgb(159, 198, 232)']);
 });
 
-test('the home card opens the visualization', async ({ page }) => {
-  await visit(page, '/');
-  await expect(page.locator('a.home-card', { hasText: 'Recamán’s Sequence' })).toHaveAttribute('href', '/recamans');
+test('the Recamán wagon opens its project', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openIsland(page);
+  await wagon(page, /Recamán’s Sequence/).click();
+  await expect(page).toHaveURL(/\/projects#proj-recamans$/);
+  await expect(page.locator('#proj-recamans')).toBeInViewport();
 });

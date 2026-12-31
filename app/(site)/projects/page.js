@@ -1,4 +1,5 @@
 import ProjectIcon from '../../../components/ProjectIcon';
+import Text from '../../../components/Text';
 import { ArrowNE, GitHubIcon } from '../../../components/Icon';
 import { PROJECTS } from '../../../content/projects';
 
@@ -7,7 +8,7 @@ export const metadata = { title: 'Projects | Luke McMeans' };
 function Desc({ parts }) {
   return parts.map((part, i) =>
     typeof part === 'string' ? (
-      part
+      <Text key={i}>{part}</Text>
     ) : (
       <a key={i} href={part.href} target="_blank" rel="noopener noreferrer">
         {part.text}
@@ -32,7 +33,7 @@ export default function ProjectsPage() {
               <div className="project-head">
                 <h2 className="project-title">{p.title}</h2>
                 <span className="section-meta" style={{ margin: 0 }}>
-                  {p.kind} &middot; {p.status}
+                  {p.kind} <span className="status">{p.status}</span>
                 </span>
               </div>
               <p className="project-hook">{p.hook}</p>

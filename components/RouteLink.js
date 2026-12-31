@@ -1,22 +1,15 @@
 'use client';
 
 import Link from 'next/link';
-import { useNav } from './SiteChrome';
+import { useNavigate } from './NavContext';
 
-/* Next <Link> that routes through the shell's view-transition navigate(). */
-export default function RouteLink({ href, onClick, ...rest }) {
-  const nav = useNav();
-  return (
-    <Link
-      href={href}
-      onClick={(e) => {
-        onClick?.(e);
-        if (e.defaultPrevented || !nav) return;
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        e.preventDefault();
-        nav.navigate(href);
-      }}
-      {...rest}
-    />
-  );
+/* A link to another part of the site that keeps the island in place. Modified clicks are left to the browser. */
+export default function RouteLink({ href, ...rest }) {
+  const go = useNavigate();
+  const onClick = (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+    e.preventDefault();
+    go(href, e.currentTarget);
+  };
+  return <Link href={href} scroll={false} onClick={onClick} {...rest} />;
 }

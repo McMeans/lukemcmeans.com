@@ -9,8 +9,9 @@ concurrency:
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
+    # The island needs a graphics card. The Linux runners have none; the Mac runners do.
+    runs-on: macos-15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,7 +21,7 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install Chromium for Playwright
-        run: npx playwright install --with-deps chromium
+        run: npx playwright install chromium
       - name: Black-box tests and coverage gate
         # Builds the site, serves it, drives it in Chromium, then checks coverage.
         run: .claude/skills/coverage-gate/gate.sh

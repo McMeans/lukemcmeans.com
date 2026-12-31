@@ -1,5 +1,5 @@
-import SiteChrome from '../../components/SiteChrome';
+import SitePage from '../../components/SitePage';
 
 export default function SiteLayout({ children }) {
-  return <SiteChrome>{children}</SiteChrome>;
+  return <SitePage>{children}</SitePage>;
 }

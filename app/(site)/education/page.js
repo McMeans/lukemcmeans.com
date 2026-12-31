@@ -1,3 +1,4 @@
+import Meta from '../../../components/Meta';
 import { COURSE_GROUPS, EDUCATION } from '../../../content/education';
 
 export const metadata = { title: 'Education | Luke McMeans' };
@@ -17,7 +18,9 @@ export default function EducationPage() {
           </div>
           <div>
             <h2 className="section-h2">{e.degree}</h2>
-            <p className="section-meta">{e.meta}</p>
+            <p className="section-meta">
+              <Meta items={e.meta} />
+            </p>
             <ul className="clay-list">
               {e.highlights.map((h) => (
                 <li key={h.text} className={h.nums ? 'nums' : undefined}>

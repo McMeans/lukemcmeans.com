@@ -22,7 +22,7 @@ export default function ContactPage() {
             <span>Send email</span>
             <ArrowNE />
           </a>
-          <CopyEmailButton email={EMAIL} />
+          <CopyEmailButton email={EMAIL} addressId="contact-email-text" />
         </div>
       </section>
       <div className="contact-channels" aria-label="Profiles">
