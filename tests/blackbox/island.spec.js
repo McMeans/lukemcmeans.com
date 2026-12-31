@@ -301,8 +301,7 @@ test.describe('seasons', () => {
     const spring = await look(page, [640, 330]);
     for (let i = 0; i < 3; i++) await season(page).click();
     await expect(season(page)).toHaveAttribute('aria-label', 'Season: Winter. Change to spring');
-    await page.waitForTimeout(3200);
-    expect(await difference(page, await look(page, [640, 330]), spring)).toBeGreaterThan(SAME);
+    await expect.poll(async () => difference(page, await look(page, [640, 330]), spring)).toBeGreaterThan(SAME);
     await page.reload();
     await islandReady(page);
     await expect(season(page)).toHaveAttribute('aria-label', /^Season: Winter/);

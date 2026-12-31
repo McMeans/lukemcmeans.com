@@ -265,7 +265,7 @@ header.bar {
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: clamp(6px, 2.2svh, 18px) var(--pad);
+  padding: max(clamp(6px, 2.2svh, 18px), env(safe-area-inset-top)) max(var(--pad), env(safe-area-inset-right)) clamp(6px, 2.2svh, 18px) max(var(--pad), env(safe-area-inset-left));
 }
 header.bar:before {
   content: "";
@@ -479,8 +479,8 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
   align-items: center;
   gap: 8px;
 }
-.hud-left { left: var(--pad); }
-.hud-right { right: var(--pad); }
+.hud-left { left: max(var(--pad), env(safe-area-inset-left)); }
+.hud-right { right: max(var(--pad), env(safe-area-inset-right)); }
 .inside .hud-left, .inside .hud-right { display: none; }
 :root:not(.js):has(#content:not([hidden])) .hud-right { display: none; }
 
@@ -542,7 +542,7 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
 }
 
 /* Inner Content Pages */
-#content { position: relative; z-index: 4; width: min(100% - 40px, 820px); margin: 0 auto; padding: clamp(20px, 4svh, 44px) 0 72px; scroll-margin-top: 96px; }
+#content { position: relative; z-index: 4; width: min(100% - max(40px, env(safe-area-inset-left) + env(safe-area-inset-right)), 820px); margin: 0 auto; padding: clamp(20px, 4svh, 44px) 0 72px; scroll-margin-top: 96px; }
 .page-h1 { margin: 0 0 24px; font-size: clamp(34px, 3.6vw, 48px); font-weight: 800; letter-spacing: -0.025em; line-height: 1.1; }
 /* No cards: one column of text on the sky, thin rules between entries */
 #content :is(.clay-section, .paper-plate) { background: none; border: 0; border-radius: 0; box-shadow: none; padding: 24px 0; }
@@ -584,7 +584,7 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
 .docked:not(.sheet) #content {
   inset: 0 0 0 auto;
   width: clamp(484px, 46vw, 736px);
-  padding: 112px calc(var(--pad) + 40px) 72px 28px; /* the close button has a lane of its own, so nothing scrolls under it */
+  padding: 112px calc(max(var(--pad), env(safe-area-inset-right)) + 40px) 72px 28px; /* the close button has a lane of its own, so nothing scrolls under it */
   scroll-padding: 112px 0 72px;
   scrollbar-width: none;
   -webkit-mask-image: linear-gradient(transparent 76px, black 108px, black calc(100% - 64px), transparent);
@@ -606,7 +606,7 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
   width: auto;
   margin-top: 0;
   min-height: max(68lvh, 320px);
-  padding: 96px 20px 48px;
+  padding: 96px max(20px, env(safe-area-inset-right)) max(48px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
   overflow: visible;
   background: linear-gradient(transparent, var(--top) 88px);
   scroll-margin-top: 0;
@@ -614,8 +614,12 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
 /* The same paper behind the panel, fixed to the screen: a phone lets the page be pulled past its end, where it paints nothing of the page itself */
 .sheet #scene:after { opacity: 1; background: linear-gradient(transparent calc(44svh + 10px), var(--top) calc(44svh + 110px)); }
 .sheet.covered #scene:after { background: var(--top); }
-.sheet .panel-close { position: absolute; top: 88px; right: 16px; float: none; margin: 0; translate: none; }
-.sheet .hud-left { display: none; }
+.sheet .panel-close { position: absolute; top: 88px; right: max(16px, env(safe-area-inset-right)); float: none; margin: 0; translate: none; }
+.sheet .hud-left { z-index: 3; bottom: auto; top: max(90px, calc(env(safe-area-inset-top) + 74px)); left: max(12px, env(safe-area-inset-left)); }
+.sheet .hud-left .hud-pill { --cream: #2a2118; background: color-mix(in srgb, var(--top) 78%, transparent); border-radius: 12px; filter: none; }
+.sheet.night .hud-left .hud-pill { --cream: #fbf0d9; }
+.sheet .hud-left :is(#film, #resetView, .hud-hint) { display: none; }
+.sheet.covered .hud-left { display: none; }
 @media (min-width: 480px) { .sheet .page-head-row { padding-right: 52px; } } /* room for the X beside the buttons; narrower, they sit under the heading */
 @container (max-width: 520px) {
   .project-entry { grid-template-columns: 1fr !important; }
@@ -635,7 +639,7 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
   grid-template-columns: repeat(6, auto);
   justify-content: space-between;
   gap: 0 12px;
-  padding: calc(100vh + 84px) var(--pad) 100px;
+  padding: calc(100vh + 84px) max(var(--pad), env(safe-area-inset-right)) 100px max(var(--pad), env(safe-area-inset-left));
   color: var(--ink);
   background: linear-gradient(var(--mist) calc(100% - 100px), color-mix(in srgb, var(--top) 60%, transparent) calc(100% - 50px), transparent);
   pointer-events: none; /* the fade is not a surface: a press there reaches the island and closes the menu */
@@ -651,12 +655,13 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
 
 @media (max-width: 600px) {
   :root { --t-title: 20px; }
-  header.bar { gap: 4px; padding-block: 10px; }
+  header.bar { gap: 4px; padding-top: max(10px, env(safe-area-inset-top)); padding-bottom: 10px; }
   .menu { gap: 2px; margin-right: -6px; }
-  .compact nav.open { grid-template-columns: 1fr 1fr; padding: calc(100vh + 92px) var(--pad) 100px; }
+  .compact nav.open { grid-template-columns: 1fr 1fr; padding-top: calc(100vh + 92px); }
   .compact nav a { font-size: 20px; }
   .tagline { font-size: var(--t-body); top: 86px; }
-  #content { width: calc(100% - 32px); }
+  #content { width: calc(100% - max(32px, env(safe-area-inset-left) + env(safe-area-inset-right))); }
+  .sheet .hud-left { top: max(76px, calc(env(safe-area-inset-top) + 68px)); }
   .project-entry, .org-grid { grid-template-columns: 1fr !important; gap: 16px !important; }
   .project-head { flex-direction: column; gap: 4px; }
 }
@@ -680,8 +685,9 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
   .contact-email { font-size: 18px; }
 }
 @media (max-height: 520px) {
-  header.bar { padding-block: 4px; }
-  .hud-left, .hud-right { bottom: 8px; }
+  header.bar { padding-top: max(4px, env(safe-area-inset-top)); padding-bottom: 4px; }
+  .hud-left, .hud-right { bottom: max(8px, env(safe-area-inset-bottom)); }
+  .sheet .hud-left { top: max(60px, calc(env(safe-area-inset-top) + 56px)); }
   .tag { --stem: 18px; }
   .tag b { font-size: 16px; }
   .tag span { font-size: 14px; }

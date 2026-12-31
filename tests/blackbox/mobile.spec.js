@@ -144,3 +144,13 @@ test('scrolling past the island sleeps the 3D loop, and scrolling back wakes it'
   await page.evaluate(() => scrollTo(0, 0));
   await expect.poll(frames).toBeGreaterThan(0);
 });
+
+test('a mobile section keeps Pause reachable above the sheet and hides it once scrolled past the island', async ({ page }) => {
+  await openIsland(page, '/about');
+  const pause = page.getByRole('button', { name: 'Pause animation' });
+  await expect(pause).toBeVisible();
+  await pause.click();
+  await expect(page.getByRole('button', { name: 'Play animation' })).toBeVisible();
+  await page.evaluate(() => scrollTo(0, 500));
+  await expect(page.getByRole('button', { name: 'Play animation' })).toBeHidden();
+});
