@@ -100,11 +100,16 @@ const loseGraphics = (page) =>
     ext.loseContext();
   });
 
-test('losing the graphics for good leaves plain pages', async ({ page }) => {
+test('losing the graphics for good leaves plain pages where day and night still work', async ({ page }) => {
   await openIsland(page, '/education');
   await loseGraphics(page);
   await expect(page.locator('#gl')).toBeHidden({ timeout: 8000 });
   await expect(heading(page, 'Education')).toBeVisible();
+  const colour = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
+  const day = await colour();
+  await page.getByRole('button', { name: 'Switch to nighttime' }).click();
+  await expect(html(page)).toHaveClass(/night/, { timeout: 8000 });
+  await expect.poll(colour).not.toBe(day);
 });
 
 test('getting the graphics back brings the island back without the opening', async ({ page }) => {
