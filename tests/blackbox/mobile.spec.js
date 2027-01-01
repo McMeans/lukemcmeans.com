@@ -99,6 +99,8 @@ test('the X stays clear of the resume buttons at every width', async ({ page }) 
 });
 
 test('pulling a section past its top or bottom shows its own colour, not the island', async ({ page }) => {
+  await openIsland(page, '/');
+  await expect(page.locator('header.bar')).toHaveCSS('position', 'fixed');
   await openIsland(page, '/experience');
   await expect(page.locator('header.bar')).toHaveCSS('position', 'fixed');
   await expect(page.locator('body')).toHaveCSS('overflow-y', 'visible');

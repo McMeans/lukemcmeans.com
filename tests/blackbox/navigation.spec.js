@@ -28,6 +28,17 @@ test('Close and Escape both go home and give focus back to the link that opened 
   await expect(about).toBeFocused();
 });
 
+test('closing a section opened from an island landmark gives focus back to that landmark', async ({ page }) => {
+  await openIsland(page);
+  const spot = landmark(page, 'About');
+  await spot.focus();
+  await page.keyboard.press('Enter');
+  await expect(heading(page, 'About')).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(heading(page, 'About')).toBeHidden();
+  await expect(spot).toBeFocused();
+});
+
 test('closing a section opened by its own address goes home', async ({ page }) => {
   await openIsland(page, '/education');
   await page.getByRole('link', { name: 'Close section' }).click();
@@ -139,6 +150,7 @@ test.describe('while the island is still on its way', () => {
     const status = page.getByRole('status');
     await expect(status).toHaveText(/Loading island/);
     await expect(status).toHaveCSS('opacity', '1');
+    await expect(page.locator('.hud-left')).toBeHidden();
     const loadBox = await status.locator('span').first().boundingBox();
     const panelBox = await page.locator('#content').boundingBox();
     expect(loadBox.x + loadBox.width).toBeLessThan(panelBox.x);

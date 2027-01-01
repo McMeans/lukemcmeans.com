@@ -30,7 +30,7 @@ export default function SiteShell({ children, standalone = false }) {
     const first = shown.current === null;
     showPage({ path, was: shown.current, origin: origin.current });
     shown.current = path;
-    island.current?.route(first);
+    island.current?.route(first, path === '/' ? origin.current : null);
   }, []);
 
   const go = useCallback(

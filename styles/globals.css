@@ -273,7 +273,7 @@ header.bar:before {
   z-index: -1;
   inset: -100vh 0 -46px; /* carries on above the page, for when it is pulled down past its top */
   background: linear-gradient(
-    color-mix(in srgb, var(--top) 96%, transparent) 100vh,
+    var(--top) 100vh,
     color-mix(in srgb, var(--top) 86%, transparent) calc(48vh + 52%),
     transparent 100%
   );
@@ -281,6 +281,7 @@ header.bar:before {
   opacity: 0;
   transition: opacity 220ms var(--ease);
 }
+:root.js:not(.no-gl, .inside) header.bar { position: fixed; top: 0; left: 0; right: 0; }
 .explored header.bar:before,
 .inside header.bar:before {
   opacity: 1;
@@ -503,7 +504,7 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
 .home-list a:hover b { text-decoration: underline; text-underline-offset: 4px; }
 .home-list span { color: var(--ink-2); }
 /* Not placed on the picture yet, so not there to be tabbed to */
-:root:not(.scene-ready) :is(#orb, #mark3d, #spots, #train) { visibility: hidden; }
+:root:not(.scene-ready) :is(#orb, #mark3d, #spots, #train, .hud-left) { visibility: hidden; }
 :is(.no-gl, :root:not(.js)) .hud-right .hud-pill { --cream: #2a2118; filter: none; }
 .no-gl.night .hud-right .hud-pill { --cream: #fbf0d9; }
 .hud-pill { display: inline-flex; align-items: center; gap: 2px; padding: 2px; }
@@ -597,7 +598,6 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
 .docked .org-grid { grid-template-columns: 1fr; }
 .docked .hud-right { display: none; }
 .docked .hud-hint { display: none; }
-.sheet header.bar { position: fixed; top: 0; left: 0; right: 0; }
 .sheet header.bar:before { opacity: 1; inset: -100vh 0 -12px; background: linear-gradient(var(--top) calc(100% - 18px), transparent); }
 .sheet main { padding-top: 44svh; }
 .sheet.docked #content {
