@@ -1,4 +1,4 @@
-const { test, expect, html, nav, heading, landmark, openIsland, centre } = require('./fixtures');
+const { test, expect, html, nav, heading, landmark, wagon, openIsland, centre } = require('./fixtures');
 
 /** A browser with no WebGL at all. */
 const withoutGL = (page) =>
@@ -180,6 +180,15 @@ test('pointing at the island while the graphics are lost breaks nothing', async 
   for (let i = 0; i < 5; i++) await page.mouse.move(x + i, y, { steps: 3 }); // an error here fails the test by itself
   await expect(page.locator('#gl')).toBeHidden({ timeout: 8000 });
   await page.locator('#home').getByRole('link', { name: /Loggd/ }).click();
+  await expect(page).toHaveURL(/\/projects#proj-loggd$/);
+});
+
+test('clicking a train wagon while the graphics are lost still opens its project', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await openIsland(page);
+  const at = await centre(wagon(page, /Loggd/));
+  await loseGraphics(page);
+  await page.mouse.click(...at);
   await expect(page).toHaveURL(/\/projects#proj-loggd$/);
 });
 

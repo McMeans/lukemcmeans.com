@@ -148,3 +148,13 @@ for (const from of ['/top8s', '/cville-top8s', '/charlottesville-top8s']) {
     expect(res.headers().location).toBe('https://charlottesville-top8s.fly.dev/');
   });
 }
+
+test('pages send standard security headers and omit X-Powered-By', async ({ request }) => {
+  const res = await request.get('/');
+  const headers = res.headers();
+  expect(headers['x-powered-by']).toBeUndefined();
+  expect(headers['x-content-type-options']).toBe('nosniff');
+  expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
+  expect(headers['x-frame-options']).toBe('SAMEORIGIN');
+  expect(headers['permissions-policy']).toBe('camera=(), microphone=(), geolocation=()');
+});
