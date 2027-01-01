@@ -422,7 +422,7 @@ nav a:hover, nav a[aria-current] { text-decoration: underline; text-underline-of
   text-shadow: 1px 1px 2px var(--top), -1px 1px 2px var(--top), 1px -1px 2px var(--top), -1px -1px 2px var(--top), 0 2px 3px var(--top), 0 -2px 3px var(--top), 0 0 10px var(--top);
   opacity: 0;
   translate: calc(-50% + var(--nudge, 0px)) 6px;
-  transition: opacity 0.16s, translate 0.16s;
+  transition: opacity 100ms ease-out, translate 100ms ease-out;
   pointer-events: none;
 }
 .tag:before { content: ""; position: absolute; z-index: -1; inset: -24px -46px; background: radial-gradient(closest-side, color-mix(in srgb, var(--top) 86%, transparent) 30%, color-mix(in srgb, var(--top) 62%, transparent) 62%, transparent); }
