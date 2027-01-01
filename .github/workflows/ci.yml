@@ -24,7 +24,12 @@ jobs:
         run: npx playwright install chromium
       - name: Black-box tests and coverage gate
         # Builds the site, serves it, drives it in Chromium, then checks coverage.
-        run: .claude/skills/coverage-gate/gate.sh
+        run: |
+          if [ -x scripts/coverage-gate.sh ]; then
+            scripts/coverage-gate.sh
+          else
+            .claude/skills/coverage-gate/gate.sh
+          fi
       - name: Upload test traces
         if: failure()
         uses: actions/upload-artifact@v4
@@ -68,6 +73,17 @@ jobs:
           gh pr comment ${{ github.event.pull_request.number }} -R ${{ github.repository }} --body \
             "## Verdict: Review skipped
           Commit $SHA changes \`.github/workflows/ci.yml\`. The Claude review only runs a workflow identical to \`${{ github.base_ref }}\`'s, so it can't review this change. It runs on the next PR after this one merges."
+      # Keep review rules and checklist pinned to the base branch, even when skills are symlinked into .agents/.
+      - name: Pin review instructions from the base branch
+        if: steps.wf.outputs.same == 'true'
+        run: |
+          BASE="origin/${{ github.base_ref }}"
+          rm -rf .claude/skills/pr-review .agents/skills/pr-review
+          for p in CLAUDE.md AGENTS.md .claude/skills/pr-review .agents/skills/pr-review; do
+            if git cat-file -e "$BASE:$p" 2>/dev/null; then
+              git checkout "$BASE" -- "$p"
+            fi
+          done
       - if: steps.wf.outputs.same == 'true'
         uses: anthropics/claude-code-action@v1
         with:
@@ -95,8 +111,9 @@ jobs:
             add an inline comment with mcp__github_inline_comment__create_inline_comment. Keep each to
             one or two sentences. No inline comments for Nits.
 
-            Then submit exactly one review with `gh pr review ${{ github.event.pull_request.number }}`
-            and --body-file. Write the body to a file under /tmp first (writing files is allowed there only).
+            Then submit exactly one review: write the body to a file under /tmp with the Write tool
+            (never via Bash redirection), then run a standalone `gh pr review ${{ github.event.pull_request.number }}`
+            command with --body-file (do not chain other commands with && or ;).
             Choose the verdict:
             - Approved (--approve): no findings.
             - Approved with nits (--approve): only Nits.
