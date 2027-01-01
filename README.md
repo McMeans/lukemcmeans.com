@@ -12,5 +12,6 @@ The home page is a 3D island drawn with WebGL2, no library. Every section is als
 - `components/SiteShell.js` stays mounted and holds the header, the island and the open page. `lib/page.js` places the page beside or over the island.
 - `lib/island/island.js` runs the controls, camera, train and hidden finds. `scene.js` draws. `world.js`, `meshes.js`, `landmarks.js`, `finds.js` and `creature.js` build the geometry, mostly in a worker. `seasons.js` holds the colours.
 - Holidays appear by themselves around their dates. Preview one with `/?holiday=newyear`, `july4`, `halloween`, `christmas` or `april`; `off` hides them.
+- The season follows the visitor's date. The season button and `?holiday=` are only for trying things out: they work locally, in tests and on Vercel previews, and are left out when `VERCEL_ENV` is `production`. See production locally with `VERCEL_ENV=production npm run build && npm start`.
 
 Tests need a graphics card, so the test job runs on a Mac.

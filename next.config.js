@@ -8,6 +8,10 @@ const nextConfig = {
   // Black-box coverage maps browser JS back to source; only the test build ships source maps.
   productionBrowserSourceMaps: process.env.COVERAGE === '1',
   poweredByHeader: false,
+  // The tests build the site twice, once as production (see playwright.config.js), so each build needs its own folder.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
+  // The season button and ?holiday= work everywhere but on the production site (see lib/preview.js).
+  env: { NEXT_PUBLIC_PREVIEW: process.env.VERCEL_ENV === 'production' ? '' : '1' },
   images: {
     formats: ['image/avif', 'image/webp'],
   },

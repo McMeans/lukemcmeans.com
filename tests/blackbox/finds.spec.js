@@ -127,8 +127,7 @@ test('on April 1 the lm falls over when it is clicked, and gets up again', async
   await page.keyboard.press('Shift'); // so the focus ring is in both pictures
   const up = await look(page, at, 100);
   await page.keyboard.press('Enter');
-  await page.waitForTimeout(2200);
-  expect(await difference(page, await look(page, at, 100), up)).toBeGreaterThan(SAME);
+  await expect.poll(async () => difference(page, await look(page, at, 100), up), { timeout: 12_000 }).toBeGreaterThan(SAME);
   await expect.poll(async () => difference(page, await look(page, at, 100), up), { timeout: 40_000 }).toBeLessThan(SAME);
 });
 

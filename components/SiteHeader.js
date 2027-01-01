@@ -4,8 +4,9 @@ import { useEffect, useRef } from 'react';
 import RouteLink from './RouteLink';
 import { IDENTITY, SECTIONS } from '../content/home';
 import { isCompact } from '../lib/page';
+import { PREVIEW } from '../lib/preview';
 
-/* Name, section links and the light and season buttons. Where the links do not fit they go behind Menu. */
+/* Name, section links and the light button, plus the season button outside production. Where the links do not fit they go behind Menu. */
 export default function SiteHeader({ pathname, open, setOpen }) {
   const header = useRef(null);
   const nav = useRef(null);
@@ -66,12 +67,14 @@ export default function SiteHeader({ pathname, open, setOpen }) {
         {/* The island fills these in and answers them */}
         <div className="tools">
           <button type="button" id="lamp" className="icon" aria-label="Switch to nighttime" />
-          <div className="season">
-            <button type="button" id="season" className="icon" aria-label="Season">
-              <span id="seasonIcon" />
-            </button>
-            <div className="season-row" role="group" aria-label="Choose a season" />
-          </div>
+          {PREVIEW && (
+            <div className="season">
+              <button type="button" id="season" className="icon" aria-label="Season">
+                <span id="seasonIcon" />
+              </button>
+              <div className="season-row" role="group" aria-label="Choose a season" />
+            </div>
+          )}
         </div>
       </div>
     </header>
