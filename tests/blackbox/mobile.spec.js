@@ -154,3 +154,23 @@ test('a mobile section keeps Pause reachable above the sheet and hides it once s
   await page.evaluate(() => scrollTo(0, 500));
   await expect(page.getByRole('button', { name: 'Play animation' })).toBeHidden();
 });
+
+test('a mobile section shows the loading indicator above the sheet while the island is on its way', async ({ page }) => {
+  let release;
+  const held = new Promise((r) => { release = r; });
+  await page.route(/\/_next\/static\/chunks\/.*\.js/, async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    if (body.includes('gl_Position')) await held;
+    await route.fulfill({ response, body });
+  });
+  await page.goto('/about');
+  const status = page.getByRole('status');
+  await expect(status).toHaveText(/Loading island/);
+  await expect(status).toHaveCSS('opacity', '1');
+  const box = await status.boundingBox();
+  const sheet = await page.locator('#content').boundingBox();
+  expect(box.y + box.height).toBeLessThan(sheet.y);
+  release();
+  await expect(status).toBeHidden({ timeout: 30_000 });
+});

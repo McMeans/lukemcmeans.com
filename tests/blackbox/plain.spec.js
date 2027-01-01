@@ -48,6 +48,7 @@ for (const [name, without] of [['without WebGL', withoutGL], ['with software ren
     await without(page);
     await page.goto('/about');
     await expect(page.locator('#gl')).toBeHidden();
+    await expect(page.getByRole('status')).toBeHidden();
     await expect(html(page)).toHaveClass(/inside/);
     await expect(page.locator('.hud-right')).toBeHidden();
     await expect(page.locator('header.bar')).toHaveCSS('position', 'sticky');

@@ -8,6 +8,7 @@ import RouteLink from './RouteLink';
 import SiteHeader from './SiteHeader';
 import { CloseIcon, GitHubIcon, LinkedInIcon } from './Icon';
 import { PROFILES } from '../content/contact';
+import { SECTIONS } from '../content/home';
 import { placePage, showPage, showPlain } from '../lib/page';
 
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
@@ -53,13 +54,31 @@ export default function SiteShell({ children, standalone = false }) {
     if (shown.current !== pathname) show(pathname);
   }, [pathname, show]);
 
-  // The words come first; the island loads once they are up
+  // The words come first; the island loads once they are up, then routes prefetch for instant clicks
   useEffect(() => {
-    startIsland().then((it) => {
-      island.current = it;
-      it.route(true);
-    }, showPlain); // it could not be fetched
-  }, []);
+    let alive = true;
+    const warm = () => {
+      if (!alive || standalone) return;
+      for (const { key } of SECTIONS) router.prefetch(`/${key}`);
+      router.prefetch('/');
+    };
+    startIsland().then(
+      (it) => {
+        if (!alive) return;
+        island.current = it;
+        it.route(true);
+        it.ready.then(warm);
+      },
+      () => {
+        if (!alive) return;
+        showPlain();
+        warm();
+      },
+    );
+    return () => {
+      alive = false;
+    };
+  }, [router, standalone]);
 
   useEffect(() => {
     // Back and Forward between projects change only the hash
@@ -99,6 +118,14 @@ export default function SiteShell({ children, standalone = false }) {
           <path pathLength="1" d="M93 133A30 30 0 0 0 123 103V40.5A29.5 29.5 0 0 1 182 40.5V144" />
           <path pathLength="1" d="M182 40.5A29.75 29.75 0 0 1 241.5 40.5V103A30 30 0 0 0 271.5 133H273" />
         </svg>
+      </div>
+      <div id="scene-load" role="status" aria-live="polite">
+        <span>Loading island</span>
+        <span className="load-dots" aria-hidden="true">
+          <i />
+          <i />
+          <i />
+        </span>
       </div>
       <SiteHeader pathname={pathname} open={menuOpen} setOpen={setMenuOpen} />
       <main id="main-content" tabIndex={-1}>

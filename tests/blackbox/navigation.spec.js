@@ -129,17 +129,36 @@ test.describe('while the island is still on its way', () => {
     return release;
   }
 
-  test('sections open, and the island joins them when it arrives', async ({ page }) => {
+  test('sections open, show a loading indicator until the island arrives, and prefetch routes once ready', async ({ page }) => {
     const release = await holdIsland(page);
+    const rsc = [];
+    page.on('request', (r) => {
+      if (r.url().includes('_rsc=')) rsc.push(new URL(r.url()).pathname);
+    });
     await page.goto('/projects');
+    const status = page.getByRole('status');
+    await expect(status).toHaveText(/Loading island/);
+    await expect(status).toHaveCSS('opacity', '1');
+    const loadBox = await status.locator('span').first().boundingBox();
+    const panelBox = await page.locator('#content').boundingBox();
+    expect(loadBox.x + loadBox.width).toBeLessThan(panelBox.x);
+    expect(rsc).toEqual([]);
     await nav(page).getByRole('link', { name: 'Contact' }).click();
     await expect(heading(page, 'Contact')).toBeFocused();
+    await expect(status).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/localhost:\d+\/$/);
     await expect(html(page)).not.toHaveClass(/scene-ready/);
+    await expect(status).toBeVisible();
     release();
     await islandReady(page);
+    await expect(status).toBeHidden();
     await expect(landmark(page, 'Education')).toBeVisible();
+    await expect.poll(() => rsc.includes('/about')).toBe(true);
+    const aboutHits = rsc.filter((p) => p === '/about').length;
+    await nav(page).getByRole('link', { name: 'About' }).click();
+    await expect(heading(page, 'About')).toBeVisible();
+    expect(rsc.filter((p) => p === '/about').length).toBe(aboutHits);
   });
 
   test('a slow start brings the menu up over the opening without floating the tagline, and a section can be opened from there', async ({ page }) => {
@@ -147,6 +166,8 @@ test.describe('while the island is still on its way', () => {
     await page.goto('/', { waitUntil: 'commit' });
     const contact = nav(page).getByRole('link', { name: 'Contact' });
     await expect(page.locator('header.bar')).toHaveCSS('opacity', '0');
+    await expect(page.getByRole('status')).toHaveText(/Loading island/);
+    await expect(page.getByRole('status')).toHaveCSS('opacity', '1');
     await expect(page.locator('header.bar')).toHaveCSS('opacity', '1', { timeout: 8000 });
     await expect(page.locator('#home')).toHaveCSS('opacity', '0');
     await expect(page.locator('#lamp')).toBeHidden();
@@ -154,6 +175,7 @@ test.describe('while the island is still on its way', () => {
     await expect(heading(page, 'Contact')).toBeVisible();
     release();
     await islandReady(page);
+    await expect(page.getByRole('status')).toBeHidden();
     await expect(page.locator('#lamp')).toBeVisible();
     await expect(heading(page, 'Contact')).toBeVisible();
   });
