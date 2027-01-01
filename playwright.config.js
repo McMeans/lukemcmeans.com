@@ -7,6 +7,8 @@ const { defineConfig, devices } = require('@playwright/test');
 const PORT = Number(process.env.PORT || 3200);
 // Stand-in for the proxied Recamán app, so tests never leave localhost.
 const RECAMANS_PORT = PORT + 1;
+// The same site built the way Vercel builds production: no season button, no ?holiday=. Used by production.spec.js.
+const PRODUCTION_PORT = PORT + 2;
 
 module.exports = defineConfig({
   testDir: 'tests/blackbox',
@@ -39,6 +41,18 @@ module.exports = defineConfig({
       command: `npm run build && npm run start -- -p ${PORT}`,
       url: `http://localhost:${PORT}`,
       env: { COVERAGE: '1', RECAMANS_ORIGIN: `http://localhost:${RECAMANS_PORT}` },
+      timeout: 240_000,
+      reuseExistingServer: false,
+    },
+    {
+      command: `npm run build && npm run start -- -p ${PRODUCTION_PORT}`,
+      url: `http://localhost:${PRODUCTION_PORT}`,
+      env: {
+        COVERAGE: '1',
+        RECAMANS_ORIGIN: `http://localhost:${RECAMANS_PORT}`,
+        VERCEL_ENV: 'production',
+        NEXT_DIST_DIR: '.next-production',
+      },
       timeout: 240_000,
       reuseExistingServer: false,
     },

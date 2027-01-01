@@ -15,7 +15,7 @@ export default function ExperiencePage() {
             <div>
               <h2 className="sr-only">{org.name}</h2>
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img className="org-logo" src={org.img} width={org.imgW} height={org.imgH} alt={org.name} />
+              <img className="org-logo" src={org.img} width={org.imgW} height={org.imgH} alt="" />
             </div>
             <div>
               {org.roles.map((r) => (

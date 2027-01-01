@@ -24,7 +24,7 @@ Rank by severity. Only report things you can point at a line for.
 
 **Client code (`components/`, `lib/`)**
 - Hydration mismatches (server and client render differently), errors thrown in the browser, effects or listeners that never clean up, timers or animation frames left running.
-- Day and night, seasons and holidays: something that only works in one of them (`?holiday=<name>` previews a holiday). Saved preferences in localStorage that don't round-trip or break on bad stored data.
+- Day and night, seasons and holidays: something that only works in one of them (`?holiday=<name>` previews a holiday; it and the season button are left out of production builds, see `lib/preview.js`). Saved preferences in localStorage that don't round-trip or break on bad stored data.
 - Reduced motion ignored; WebGL/canvas work with no fallback when the context fails.
 - The island's fallbacks: a worker that is refused, fails, or dies half way; graphics lost for a moment or for good. Controls that stay on screen must still work afterwards.
 - Accessibility: missing labels on icon buttons, focus lost on navigation or dialogs, keyboard traps.
