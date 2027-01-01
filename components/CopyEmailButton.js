@@ -1,38 +1,38 @@
 'use client';
 
-import { useAppearance } from './AppearanceProvider';
+import { useEffect, useRef, useState } from 'react';
 
-export default function CopyEmailButton({ email }) {
-  const { say } = useAppearance();
+const LABEL = { idle: 'Copy email', copied: 'Copied', selected: 'Address selected' };
 
-  const copy = () => {
-    const fallback = () => {
-      const el = document.getElementById('contact-email-text');
-      if (el && window.getSelection) {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const sel = window.getSelection();
-        sel.removeAllRanges();
-        sel.addRange(range);
-        try {
-          if (document.execCommand('copy')) {
-            say('Email copied');
-            return;
-          }
-        } catch (err) {}
-      }
-      say(`Select and copy ${email}`, 4000);
-    };
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(email).then(() => say('Email copied'), fallback);
-    } else {
-      fallback();
+/* Selects the address on the page, and copies it the old way where that still works. */
+function selectAddress(id) {
+  const range = document.createRange();
+  range.selectNodeContents(document.getElementById(id));
+  getSelection().removeAllRanges();
+  getSelection().addRange(range);
+  return document.execCommand('copy');
+}
+
+export default function CopyEmailButton({ email, addressId }) {
+  const [state, setState] = useState('idle');
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  const copy = async () => {
+    let next = 'copied';
+    try {
+      await navigator.clipboard.writeText(email);
+    } catch {
+      if (!selectAddress(addressId)) next = 'selected';
     }
+    setState(next);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setState('idle'), 2500);
   };
 
   return (
     <button type="button" className="btn-secondary" onClick={copy}>
-      Copy email
+      <span aria-live="polite">{LABEL[state]}</span>
     </button>
   );
 }

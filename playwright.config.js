@@ -1,7 +1,7 @@
 // Black-box tests: drive the production build in a real browser, the way a
 // visitor would. Coverage of components/ and lib/ comes from Chromium's V8
 // coverage (see tests/blackbox/fixtures.js); the gate lives in
-// .claude/skills/coverage-gate/gate.sh.
+// scripts/coverage-gate.sh.
 const { defineConfig, devices } = require('@playwright/test');
 
 const PORT = Number(process.env.PORT || 3200);
@@ -13,13 +13,22 @@ module.exports = defineConfig({
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
+  // Every test draws the island on the same graphics card; more at once only makes each one slower.
+  workers: process.env.CI ? 2 : 3,
   reporter: process.env.CI ? [['github'], ['list']] : 'list',
   globalTeardown: require.resolve('./tests/blackbox/coverage-teardown.js'),
   use: {
     baseURL: `http://localhost:${PORT}`,
     trace: 'retain-on-failure',
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // The island needs a real graphics card: without one the site shows plain pages. On a Mac this gives headless Chromium the
+  // Mac's own; on a Linux machine with no card the island's tests cannot pass.
+  projects: [
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], launchOptions: { args: process.platform === 'darwin' ? ['--use-angle=metal', '--ignore-gpu-blocklist'] : [] } },
+    },
+  ],
   webServer: [
     {
       command: `node tests/blackbox/recamans-stub.js ${RECAMANS_PORT}`,

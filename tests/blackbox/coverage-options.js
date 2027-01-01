@@ -9,5 +9,5 @@ module.exports = {
   entryFilter: (entry) => entry.url.includes('/_next/static/chunks/'),
   // Count our client code only: components/ and lib/, never node_modules.
   sourceFilter: (sourcePath) =>
-    !sourcePath.includes('node_modules') && /(^|\/)(components|lib)\/[^/]+\.js$/.test(sourcePath),
+    !sourcePath.includes('node_modules') && /(^|\/)(components|lib)\/.+\.js$/.test(sourcePath),
 };

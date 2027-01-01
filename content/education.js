@@ -2,7 +2,7 @@ export const EDUCATION = {
   school: 'University of Virginia',
   logo: { src: '/images/project-experience/uva.png', width: 372, height: 90 },
   degree: 'Bachelor’s in Computer Science',
-  meta: 'Data Science Minor · 08/2022 - 12/2025',
+  meta: ['Data Science Minor', '08/2022 - 12/2025'],
   highlights: [
     { text: '3.66 GPA', nums: true },
     { text: 'Dean’s List: F25, S25, F24, S23' },

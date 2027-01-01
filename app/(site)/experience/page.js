@@ -1,3 +1,4 @@
+import Text from '../../../components/Text';
 import { EXPERIENCE } from '../../../content/experience';
 
 export const metadata = { title: 'Experience | Luke McMeans' };
@@ -23,7 +24,9 @@ export default function ExperiencePage() {
                   <p className="section-meta">{r.date}</p>
                   <ul className="clay-list">
                     {r.tasks.map((t) => (
-                      <li key={t}>{t}</li>
+                      <li key={t}>
+                        <Text>{t}</Text>
+                      </li>
                     ))}
                   </ul>
                 </div>

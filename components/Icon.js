@@ -26,47 +26,10 @@ export function ArrowNE() {
   );
 }
 
-export function ChevronUp() {
+export function CloseIcon() {
   return (
-    <svg className="mobile-nav-chevron" {...stroke}>
-      <path d="M4 10l4-4 4 4" />
-    </svg>
-  );
-}
-
-export function SkipIcon() {
-  return (
-    <svg {...stroke}>
-      <circle cx="8" cy="8" r="5.5" />
-      <path d="M4.2 11.8L11.8 4.2" />
-    </svg>
-  );
-}
-
-export function ShuffleIcon() {
-  return (
-    <svg {...stroke}>
-      <path d="M2 5h2.5l6.5 6H14M11.5 3L14 5.5 11.5 8M2 11h2.5l1.8-1.7M9.7 6.7L11 5.5H14M11.5 8.5L14 11l-2.5 2.5" />
-    </svg>
-  );
-}
-
-export function SwatchFanIcon() {
-  return (
-    <svg
-      className="picker-trigger-icon"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.65"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M11 17a4 4 0 0 1-8 0V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2Z" />
-      <path d="M16.7 13H19a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2H7" />
-      <path d="M11 8l2.3-2.3a2.4 2.4 0 0 1 3.4 0l2.6 2.6a2.4 2.4 0 0 1 0 3.4L11 20" />
-      <circle cx="7" cy="17" r="1" fill="currentColor" stroke="none" />
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
+      <path d="M6 6l12 12M18 6L6 18" />
     </svg>
   );
 }

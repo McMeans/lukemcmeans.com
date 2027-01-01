@@ -10,7 +10,7 @@ export const EXPERIENCE = [
         date: '01/2026 - Present',
         tasks: [
           'Own technical leadership across 4 client projects, driving active development and modernization efforts',
-          'Orchestrated AI agents to implement tickets, raising merged PRs from ~1–5 to 7–10 weekly after review',
+          'Orchestrated AI agents on tickets, raising weekly PRs from ~8 to ~17 and commits to ~39 after review',
           'Built an Electron application for a 30-developer team to run local multi-stack projects from one window',
           'Building an Explorer page of key graphs and custom queries, with personalized AI takeaways on recent trends',
           'Leading .NET 6 to .NET 10 modernization, including broader project architecture upgrades on .NET 10',

@@ -1,8 +1,44 @@
+import Meta from '../../../components/Meta';
+import Text from '../../../components/Text';
 import { ArrowNE } from '../../../components/Icon';
-import { PROJECTS } from '../../../content/projects';
 import { RESUME, RESUME_PDF } from '../../../content/resume';
 
 export const metadata = { title: 'Resume | Luke McMeans' };
+
+function Item({ item }) {
+  return (
+    <div className="res-item">
+      <div className="res-row">
+        <h4 className="res-sub">
+          {item.href ? (
+            <a className="res-link" href={item.href} target="_blank" rel="noopener">
+              {item.title}
+            </a>
+          ) : (
+            item.title
+          )}
+        </h4>
+        <span className="res-meta">{item.date}</span>
+      </div>
+      <p className="res-meta">
+        <Meta items={item.meta} />
+      </p>
+      <ul className="res-bullets">
+        {item.bullets.map((b) =>
+          b.label ? (
+            <li key={b.label}>
+              <b>{b.label}</b> {b.text}
+            </li>
+          ) : (
+            <li key={b}>
+              <Text>{b}</Text>
+            </li>
+          )
+        )}
+      </ul>
+    </div>
+  );
+}
 
 export default function ResumePage() {
   const r = RESUME;
@@ -26,53 +62,30 @@ export default function ResumePage() {
         <header className="res-doc-head">
           <div>
             <h2 className="res-doc-name">{r.name}</h2>
-            <span className="res-meta">{r.role}</span>
+            <span className="res-meta">{r.place}</span>
           </div>
-          <span className="res-meta">{r.contact}</span>
+          <span className="res-meta">
+            <Meta items={r.contact} />
+          </span>
         </header>
-
+        {r.sections.map((s) => (
+          <section className="res-section" key={s.heading}>
+            <h3 className="res-section-h">{s.heading}</h3>
+            {s.items.map((item) => (
+              <Item item={item} key={item.title} />
+            ))}
+          </section>
+        ))}
         <section className="res-section">
-          <h3 className="res-section-h">Experience</h3>
-          {r.experience.map((item) => (
-            <div className="res-item" key={item.heading}>
-              <div className="res-row">
-                <h4 className="res-sub">{item.heading}</h4>
-                <span className="res-meta">{item.date}</span>
-              </div>
-              {item.bullets ? (
-                <ul className="res-bullets">
-                  {item.bullets.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-              ) : (
-                <p className="res-copy">{item.copy}</p>
-              )}
-            </div>
-          ))}
-        </section>
-
-        <section className="res-section">
-          <h3 className="res-section-h">Education</h3>
-          <div className="res-row">
-            <h4 className="res-sub">{r.education.heading}</h4>
-            <span className="res-meta">{r.education.date}</span>
-          </div>
-          <p className="res-copy nums">{r.education.copy}</p>
-        </section>
-
-        <section className="res-section">
-          <h3 className="res-section-h">Projects</h3>
-          <div className="res-proj-grid">
-            {PROJECTS.map((p) => (
-              <div className="res-proj-row" key={p.slug}>
-                <span className="res-sub">{p.title}</span>
-                <span className="res-meta">
-                  {p.stack} &middot; {p.status}
-                </span>
+          <h3 className="res-section-h">Skills</h3>
+          <dl className="res-skills">
+            {r.skills.map((s) => (
+              <div key={s.label}>
+                <dt>{s.label}</dt>
+                <dd>{s.text}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </section>
       </article>
     </>

@@ -1,4 +1,5 @@
 import RouteLink from '../../../components/RouteLink';
+import Text from '../../../components/Text';
 import { ArrowNE, ArrowRight, GitHubIcon, LinkedInIcon } from '../../../components/Icon';
 import { ABOUT } from '../../../content/about';
 import { PROFILES } from '../../../content/contact';
@@ -13,7 +14,9 @@ export default function AboutPage() {
       </h1>
       <section className="clay-section">
         <p className="about-lead">{ABOUT.lead}</p>
-        <p className="clay-prose">{ABOUT.prose}</p>
+        <p className="clay-prose">
+          <Text>{ABOUT.prose}</Text>
+        </p>
         <div className="about-logos" aria-label="Affiliations and profiles">
           {ABOUT.affiliations.map((a) => (
             <div className="about-logo-cell" key={a.name}>
