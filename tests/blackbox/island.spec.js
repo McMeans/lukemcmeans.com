@@ -117,12 +117,13 @@ test.describe('the train', () => {
     await openIsland(page);
     await button(page, 'Blow the whistle').focus();
     await page.keyboard.press('Enter');
-    expect(await page.evaluate(() => window.__notes)).toBe(4);
+    await expect.poll(() => page.evaluate(() => window.__notes)).toBe(4);
     await page.keyboard.press('Enter'); // it finishes the first one before it takes another
+    await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => setTimeout(r, 20))));
     expect(await page.evaluate(() => window.__notes)).toBe(4);
     await expect(async () => {
       await page.keyboard.press('Enter');
-      expect(await page.evaluate(() => window.__notes)).toBe(8);
+      await expect.poll(() => page.evaluate(() => window.__notes), { timeout: 500 }).toBe(8);
     }).toPass({ timeout: 10_000, intervals: [500] });
   });
 
