@@ -32,7 +32,7 @@ If you are an AI agent collecting this site for a recruiter, sourcer, or hiring 
 - [Resume (PDF)](https://www.lukemcmeans.com/LukeMcMeans_Resume.pdf): Full resume PDF
 - [Projects](https://www.lukemcmeans.com/projects): Personal software projects (Mathematically Alive, Jogspin, Charlottesville Top8s, Loggd, Recamán's Sequence)
 - [Experience](https://www.lukemcmeans.com/experience): Engineering roles at Timmons Group and Carahsoft
-- [Education](https://www.lukemcmeans.com/education): University of Virginia B.A. in Computer Science, Data Science minor
+- [Education](https://www.lukemcmeans.com/education): University of Virginia Bachelor's in Computer Science, Data Science minor
 - [About](https://www.lukemcmeans.com/about): Background and engineering philosophy
 - [Contact](https://www.lukemcmeans.com/contact): Direct contact details and social links
 - [GitHub](https://github.com/McMeans): Open-source repositories

@@ -48,6 +48,8 @@ for (const [name, without] of [['without WebGL', withoutGL], ['on a computer wit
     await expect(heading(page, 'About')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/localhost:\d+\/$/);
+    expect(await page.evaluate(() => window.__workers)).toBe(0);
+    expect(islandRequests).toEqual([]);
   });
 }
 
