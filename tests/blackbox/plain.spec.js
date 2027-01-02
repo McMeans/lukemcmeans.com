@@ -16,10 +16,29 @@ const withSoftwareGL = (page) =>
       return name === 0x9246 ? 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)' : real.call(this, name);
     };
   });
+/** A browser that refuses WebGL2 when asked to skip slow software fallbacks. */
+const withPerformanceCaveat = (page) =>
+  page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, opts, ...rest) {
+      return kind === 'webgl2' && opts?.failIfMajorPerformanceCaveat ? null : real.call(this, kind, opts, ...rest);
+    };
+  });
 
-for (const [name, without] of [['without WebGL', withoutGL], ['on a computer with no graphics card', withSoftwareGL]]) {
+for (const [name, without] of [
+  ['without WebGL', withoutGL],
+  ['on a computer with no graphics card', withSoftwareGL],
+  ['when WebGL2 has a performance caveat', withPerformanceCaveat],
+]) {
   test(`${name} home lists the projects and sections are pages of their own`, async ({ page }) => {
     await without(page);
+    const islandRequests = [];
+    await page.route(/\/_next\/static\/chunks\/.*\.js/, async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      if (body.includes('gl_Position')) islandRequests.push(route.request().url());
+      await route.fulfill({ response, body });
+    });
     await page.addInitScript(() => {
       const Real = window.Worker;
       window.__workers = 0;
@@ -33,6 +52,7 @@ for (const [name, without] of [['without WebGL', withoutGL], ['on a computer wit
     await page.goto('/');
     await expect(page.locator('#gl')).toBeHidden();
     expect(await page.evaluate(() => window.__workers)).toBe(0);
+    expect(islandRequests).toEqual([]);
     await page.locator('#home').getByRole('link', { name: /Loggd/ }).click();
     await expect(page).toHaveURL(/\/projects#proj-loggd$/);
     await expect(page.locator('#proj-loggd')).toBeInViewport();
@@ -40,6 +60,8 @@ for (const [name, without] of [['without WebGL', withoutGL], ['on a computer wit
     await expect(heading(page, 'About')).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL(/localhost:\d+\/$/);
+    expect(await page.evaluate(() => window.__workers)).toBe(0);
+    expect(islandRequests).toEqual([]);
   });
 }
 
@@ -49,12 +71,27 @@ test('without WebGL day and night still change the page', async ({ page }) => {
   const colour = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   await expect(page.getByRole('button', { name: 'Switch to nighttime' })).toBeVisible();
   const day = await colour();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html(page)).toHaveClass(/night/);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(html(page)).not.toHaveClass(/night/);
   await page.getByRole('button', { name: 'Switch to nighttime' }).click();
   await expect(html(page)).toHaveClass(/night/);
   await expect.poll(colour).not.toBe(day);
+  // Saved choice survives a reload and ignores later device scheme changes
+  await page.reload();
+  await expect(html(page)).toHaveClass(/night/);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(html(page)).toHaveClass(/night/);
+  await page.getByRole('button', { name: 'Switch to daytime' }).click();
+  await expect(html(page)).not.toHaveClass(/night/);
 });
 
-for (const [name, without] of [['without WebGL', withoutGL], ['with software rendering', withSoftwareGL]]) {
+for (const [name, without] of [
+  ['without WebGL', withoutGL],
+  ['with software rendering', withSoftwareGL],
+  ['when WebGL2 has a performance caveat', withPerformanceCaveat],
+]) {
   test(`opening a section directly ${name} uses the plain section layout`, async ({ page }) => {
     await without(page);
     await page.goto('/about');
@@ -63,6 +100,22 @@ for (const [name, without] of [['without WebGL', withoutGL], ['with software ren
     await expect(html(page)).toHaveClass(/inside/);
     await expect(page.locator('.hud-right')).toBeHidden();
     await expect(page.locator('header.bar')).toHaveCSS('position', 'sticky');
+  });
+
+  test(`${name} plain layout is ready before app scripts arrive`, async ({ page }) => {
+    await without(page);
+    await page.route(/\/_next\/static\/chunks\/.*\.js/, (route) => route.abort());
+    await page.goto('/');
+    await expect(html(page)).toHaveClass(/no-gl/);
+    await expect(html(page)).not.toHaveClass(/intro/);
+    await expect(page.locator('#intro')).toBeHidden();
+    await expect(page.locator('#home .tagline')).toHaveCSS('opacity', '1');
+    await expect(page.locator('#home').getByRole('link', { name: /Loggd/ })).toBeVisible();
+    await page.goto('/about');
+    await expect(html(page)).toHaveClass(/no-gl/);
+    await expect(html(page)).toHaveClass(/inside/);
+    await expect(html(page)).not.toHaveClass(/docked/);
+    await expect(heading(page, 'About')).toBeVisible();
   });
 }
 

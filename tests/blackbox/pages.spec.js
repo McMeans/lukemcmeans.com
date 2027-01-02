@@ -123,7 +123,10 @@ test('llms.txt serves a plain-text summary for agents', async ({ request }) => {
   const res = await request.get('/llms.txt');
   expect(res.status()).toBe(200);
   expect(res.headers()['content-type']).toContain('text/plain');
-  expect(await res.text()).toContain('Luke McMeans');
+  const body = await res.text();
+  expect(body).toMatch(/^# Luke McMeans\b/);
+  expect(body).toContain('[Resume (PDF)](https://www.lukemcmeans.com/LukeMcMeans_Resume.pdf)');
+  expect(body).toContain('[Projects](https://www.lukemcmeans.com/projects)');
 });
 
 test('search engines get a sitemap of every page, and robots.txt points to it', async ({ request }) => {
