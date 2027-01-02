@@ -21,11 +21,13 @@ function primeWorker() {
   if (hasGL !== null) return earlyWorker;
   const canvas = document.getElementById('gl');
   if (!canvas) return null;
-  hasGL = !!openGL(canvas);
+  hasGL = !document.documentElement.classList.contains('no-gl') && !!openGL(canvas);
   if (!hasGL) {
     // No hardware WebGL2: lift the opening on <html> immediately; #scene inert and #lamp wire after hydration
-    document.documentElement.classList.remove('intro', 'late');
-    document.documentElement.classList.add('no-gl');
+    const root = document.documentElement;
+    root.classList.remove('intro', 'late', 'docked', 'sheet');
+    root.classList.add('no-gl');
+    root.classList.toggle('inside', location.pathname !== '/');
     return null;
   }
   try {

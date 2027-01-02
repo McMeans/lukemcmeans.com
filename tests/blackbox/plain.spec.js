@@ -16,8 +16,20 @@ const withSoftwareGL = (page) =>
       return name === 0x9246 ? 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device), SwiftShader driver)' : real.call(this, name);
     };
   });
+/** A browser that refuses WebGL2 when asked to skip slow software fallbacks. */
+const withPerformanceCaveat = (page) =>
+  page.addInitScript(() => {
+    const real = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (kind, opts, ...rest) {
+      return kind === 'webgl2' && opts?.failIfMajorPerformanceCaveat ? null : real.call(this, kind, opts, ...rest);
+    };
+  });
 
-for (const [name, without] of [['without WebGL', withoutGL], ['on a computer with no graphics card', withSoftwareGL]]) {
+for (const [name, without] of [
+  ['without WebGL', withoutGL],
+  ['on a computer with no graphics card', withSoftwareGL],
+  ['when WebGL2 has a performance caveat', withPerformanceCaveat],
+]) {
   test(`${name} home lists the projects and sections are pages of their own`, async ({ page }) => {
     await without(page);
     const islandRequests = [];
@@ -75,7 +87,11 @@ test('without WebGL day and night still change the page', async ({ page }) => {
   await expect(html(page)).not.toHaveClass(/night/);
 });
 
-for (const [name, without] of [['without WebGL', withoutGL], ['with software rendering', withSoftwareGL]]) {
+for (const [name, without] of [
+  ['without WebGL', withoutGL],
+  ['with software rendering', withSoftwareGL],
+  ['when WebGL2 has a performance caveat', withPerformanceCaveat],
+]) {
   test(`opening a section directly ${name} uses the plain section layout`, async ({ page }) => {
     await without(page);
     await page.goto('/about');
@@ -84,6 +100,22 @@ for (const [name, without] of [['without WebGL', withoutGL], ['with software ren
     await expect(html(page)).toHaveClass(/inside/);
     await expect(page.locator('.hud-right')).toBeHidden();
     await expect(page.locator('header.bar')).toHaveCSS('position', 'sticky');
+  });
+
+  test(`${name} plain layout is ready before app scripts arrive`, async ({ page }) => {
+    await without(page);
+    await page.route(/\/_next\/static\/chunks\/.*\.js/, (route) => route.abort());
+    await page.goto('/');
+    await expect(html(page)).toHaveClass(/no-gl/);
+    await expect(html(page)).not.toHaveClass(/intro/);
+    await expect(page.locator('#intro')).toBeHidden();
+    await expect(page.locator('#home .tagline')).toHaveCSS('opacity', '1');
+    await expect(page.locator('#home').getByRole('link', { name: /Loggd/ })).toBeVisible();
+    await page.goto('/about');
+    await expect(html(page)).toHaveClass(/no-gl/);
+    await expect(html(page)).toHaveClass(/inside/);
+    await expect(html(page)).not.toHaveClass(/docked/);
+    await expect(heading(page, 'About')).toBeVisible();
   });
 }
 
