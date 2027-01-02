@@ -9,22 +9,17 @@ import SiteHeader from './SiteHeader';
 import { CloseIcon, GitHubIcon, LinkedInIcon } from './Icon';
 import { PROFILES } from '../content/contact';
 import { SECTIONS } from '../content/home';
+import { openGL } from '../lib/island/gl';
 import { placePage, showPage, showPlain } from '../lib/page';
 
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 let starting = null; // the island is started once and stays for as long as the page is open
-let islandMod = null;
 let earlyWorker = null;
-const loadIslandMod = () => {
-  if (!islandMod) {
-    islandMod = import('../lib/island/island');
-    islandMod.catch(() => {}); // handled in useEffect -> showPlain()
-  }
-  return islandMod;
-};
-if (typeof window !== 'undefined') {
-  // Start downloading the worker and shaping terrain in parallel with React hydration without delaying window.load
+function primeWorker() {
+  if (earlyWorker) return earlyWorker;
+  const canvas = document.getElementById('gl');
+  if (!canvas || !openGL(canvas)) return null;
   try {
     const worker = new Worker(new URL('../lib/island/worldWorker.js', import.meta.url));
     const slot = { worker, failed: false };
@@ -38,12 +33,14 @@ if (typeof window !== 'undefined') {
   } catch {
     earlyWorker = { worker: null, failed: true };
   }
-  // Begin fetching the island chunk right after load fires so the page's load event never waits on WebGL code
-  const kick = () => setTimeout(loadIslandMod, 0);
-  if (document.readyState === 'complete') kick();
-  else addEventListener('load', kick, { once: true });
+  return earlyWorker;
 }
-const startIsland = () => (starting ??= loadIslandMod().then((m) => m.startIsland(earlyWorker)));
+if (typeof window !== 'undefined') {
+  // Start downloading the worker and shaping terrain in parallel with React hydration once #gl passes the WebGL2 check
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', primeWorker, { once: true });
+  else primeWorker();
+}
+const startIsland = () => (starting ??= import('../lib/island/island').then((m) => m.startIsland(primeWorker())));
 
 /* Everything around the page: header, island and controls. It stays put while sections come and go. */
 export default function SiteShell({ children, standalone = false }) {

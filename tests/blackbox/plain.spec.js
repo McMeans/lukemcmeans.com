@@ -20,8 +20,19 @@ const withSoftwareGL = (page) =>
 for (const [name, without] of [['without WebGL', withoutGL], ['on a computer with no graphics card', withSoftwareGL]]) {
   test(`${name} home lists the projects and sections are pages of their own`, async ({ page }) => {
     await without(page);
+    await page.addInitScript(() => {
+      const Real = window.Worker;
+      window.__workers = 0;
+      window.Worker = class extends Real {
+        constructor(...args) {
+          window.__workers++;
+          super(...args);
+        }
+      };
+    });
     await page.goto('/');
     await expect(page.locator('#gl')).toBeHidden();
+    expect(await page.evaluate(() => window.__workers)).toBe(0);
     await page.locator('#home').getByRole('link', { name: /Loggd/ }).click();
     await expect(page).toHaveURL(/\/projects#proj-loggd$/);
     await expect(page.locator('#proj-loggd')).toBeInViewport();
@@ -209,6 +220,26 @@ for (const how of ['fail to start', 'are refused outright']) {
     await expect(page.locator('#gl')).toBeVisible();
   });
 }
+
+test('when workers are blocked and the fallback geometry cannot be downloaded the site falls back to plain pages', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.Worker = class {
+      constructor() {
+        throw new DOMException('Blocked by policy', 'SecurityError');
+      }
+    };
+  });
+  await page.route(/\/_next\/static\/chunks\/.*\.js/, async (route) => {
+    const response = await route.fetch();
+    const body = await response.text();
+    if (body.includes('rotunda')) await route.abort();
+    else await route.fulfill({ response, body });
+  });
+  await page.goto('/');
+  await expect(page.locator('#gl')).toBeHidden({ timeout: 10_000 });
+  await page.locator('#home').getByRole('link', { name: /Loggd/ }).click();
+  await expect(page).toHaveURL(/\/projects#proj-loggd$/);
+});
 
 test('when a shader fails to link the site still falls back to plain pages', async ({ page }) => {
   await page.addInitScript(() => {
