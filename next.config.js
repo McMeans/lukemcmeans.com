@@ -12,6 +12,20 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   // The season button and ?holiday= work everywhere but on the production site (see lib/preview.js).
   env: { NEXT_PUBLIC_PREVIEW: process.env.VERCEL_ENV === 'production' ? '' : '1' },
+  webpack(config, { isServer }) {
+    if (!isServer && config.optimization?.splitChunks) {
+      // Keep Web Worker entry chunks self-contained so the worker never stalls on a serial importScripts() round-trip
+      const orig = config.optimization.splitChunks.chunks;
+      config.optimization.splitChunks.chunks = (chunk) => {
+        if (chunk.getEntryOptions?.()?.chunkLoading === 'import-scripts') return false;
+        if (typeof orig === 'function') return orig(chunk);
+        if (orig === 'async') return !chunk.canBeInitial();
+        if (orig === 'initial') return chunk.canBeInitial();
+        return true;
+      };
+    }
+    return config;
+  },
   images: {
     formats: ['image/avif', 'image/webp'],
   },
