@@ -9,12 +9,38 @@ import SiteHeader from './SiteHeader';
 import { CloseIcon, GitHubIcon, LinkedInIcon } from './Icon';
 import { PROFILES } from '../content/contact';
 import { SECTIONS } from '../content/home';
+import { openGL } from '../lib/island/gl';
 import { placePage, showPage, showPlain } from '../lib/page';
 
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 let starting = null; // the island is started once and stays for as long as the page is open
-const startIsland = () => (starting ??= import('../lib/island/island').then((m) => m.startIsland()));
+let earlyWorker = null;
+function primeWorker() {
+  if (earlyWorker) return earlyWorker;
+  const canvas = document.getElementById('gl');
+  if (!canvas || !openGL(canvas)) return null;
+  try {
+    const worker = new Worker(new URL('../lib/island/worldWorker.js', import.meta.url));
+    const slot = { worker, failed: false };
+    worker.onerror = (e) => {
+      e.preventDefault();
+      slot.failed = true;
+      worker.terminate();
+      slot.worker = null;
+    };
+    earlyWorker = slot;
+  } catch {
+    earlyWorker = { worker: null, failed: true };
+  }
+  return earlyWorker;
+}
+if (typeof window !== 'undefined') {
+  // Start downloading the worker and shaping terrain in parallel with React hydration once #gl passes the WebGL2 check
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', primeWorker, { once: true });
+  else primeWorker();
+}
+const startIsland = () => (starting ??= import('../lib/island/island').then((m) => m.startIsland(primeWorker())));
 
 /* Everything around the page: header, island and controls. It stays put while sections come and go. */
 export default function SiteShell({ children, standalone = false }) {
@@ -71,6 +97,10 @@ export default function SiteShell({ children, standalone = false }) {
       },
       () => {
         if (!alive) return;
+        if (earlyWorker?.worker) {
+          earlyWorker.worker.terminate();
+          earlyWorker.worker = null;
+        }
         showPlain();
         warm();
       },
