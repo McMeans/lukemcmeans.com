@@ -23,8 +23,9 @@ function primeWorker() {
   if (!canvas) return null;
   hasGL = !!openGL(canvas);
   if (!hasGL) {
-    // No hardware WebGL2: lift the opening immediately without downloading island.js or spawning a worker
-    showPlain();
+    // No hardware WebGL2: lift the opening on <html> immediately; #scene inert and #lamp wire after hydration
+    document.documentElement.classList.remove('intro', 'late');
+    document.documentElement.classList.add('no-gl');
     return null;
   }
   try {

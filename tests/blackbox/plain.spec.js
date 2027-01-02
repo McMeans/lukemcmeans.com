@@ -66,6 +66,11 @@ test('without WebGL day and night still change the page', async ({ page }) => {
   await page.getByRole('button', { name: 'Switch to nighttime' }).click();
   await expect(html(page)).toHaveClass(/night/);
   await expect.poll(colour).not.toBe(day);
+  // Saved choice survives a reload and ignores later device scheme changes
+  await page.reload();
+  await expect(html(page)).toHaveClass(/night/);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(html(page)).toHaveClass(/night/);
   await page.getByRole('button', { name: 'Switch to daytime' }).click();
   await expect(html(page)).not.toHaveClass(/night/);
 });
