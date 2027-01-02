@@ -210,6 +210,19 @@ for (const how of ['fail to start', 'are refused outright']) {
   });
 }
 
+test('when a shader fails to link the site still falls back to plain pages', async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = WebGL2RenderingContext.prototype.getProgramParameter;
+    WebGL2RenderingContext.prototype.getProgramParameter = function (p, name) {
+      return name === this.LINK_STATUS ? false : real.call(this, p, name);
+    };
+  });
+  await page.goto('/');
+  await expect(page.locator('#gl')).toBeHidden({ timeout: 10_000 });
+  await page.locator('#home').getByRole('link', { name: /Loggd/ }).click();
+  await expect(page).toHaveURL(/\/projects#proj-loggd$/);
+});
+
 test('when the island cannot be downloaded the site is still there as plain pages', async ({ page }) => {
   await page.route(/\/_next\/static\/chunks\/.*\.js/, async (route) => {
     const response = await route.fetch();
