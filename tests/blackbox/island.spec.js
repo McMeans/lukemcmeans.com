@@ -433,3 +433,25 @@ test('something surfaces in the water when the page is left alone, and dives whe
   await page.mouse.move(420, 320);
   await expect.poll(() => greenInWater(page), { timeout: 12_000 }).toBeLessThan(calm * 1.12);
 });
+
+test('preview ?timing=1 shows load timings once the island is up', async ({ page }) => {
+  await page.goto('/?timing=1', { waitUntil: 'commit' });
+  await islandReady(page);
+  const out = page.getByRole('status', { name: 'Load timing' });
+  await expect(out).toBeVisible();
+  await expect(out).toContainText(/start \d+.*pre \d+.*work \d+.*lift \d+.*usable \d+/);
+  await calm(page);
+  await openIsland(page, '/?timing=1');
+  await expect(out).toContainText(/lift \d+.*usable \d+/);
+});
+
+test('the island still loads when parallel shader compilation is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const real = WebGL2RenderingContext.prototype.getExtension;
+    WebGL2RenderingContext.prototype.getExtension = function (name) {
+      return name === 'KHR_parallel_shader_compile' ? null : real.call(this, name);
+    };
+  });
+  await openIsland(page);
+  await expect(landmark(page, 'Education')).toBeVisible();
+});

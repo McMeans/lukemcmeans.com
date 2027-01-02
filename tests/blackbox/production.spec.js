@@ -42,11 +42,12 @@ test('production shows the Christmas tree on its day to someone who once chose s
   await expect(html(page)).toHaveClass(/night/, { timeout: 8000 });
 });
 
-test('production ignores ?holiday=', async ({ page }) => {
+test('production ignores ?holiday= and ?timing=', async ({ page }) => {
   await page.clock.setFixedTime(new Date('2027-08-08T12:00:00'));
-  await openIsland(page, '/?holiday=christmas');
+  await openIsland(page, '/?holiday=christmas&timing=1');
   await expect(html(page)).toHaveAttribute('data-palette', 'summer');
   await expect(button(page, 'Christmas tree')).toBeHidden();
+  await expect(page.locator('#timing')).toHaveCount(0);
   await page.clock.setFixedTime(new Date('2027-12-25T12:00:00'));
   await openIsland(page, '/?holiday=off');
   await expect(button(page, 'Christmas tree')).toBeVisible();
