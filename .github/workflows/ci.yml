@@ -16,8 +16,8 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          # The coverage reporter (monocart) needs Node 22.13+; the site itself still targets .nvmrc.
-          node-version: 22
+          # Node 26 Active LTS (matches Vercel's runtime and .nvmrc).
+          node-version: 26
           cache: npm
       - run: npm ci
       - name: Install Chromium for Playwright
