@@ -15,11 +15,18 @@ import { placePage, showPage, showPlain } from '../lib/page';
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 let starting = null; // the island is started once and stays for as long as the page is open
+let hasGL = null;
 let earlyWorker = null;
 function primeWorker() {
-  if (earlyWorker) return earlyWorker;
+  if (hasGL !== null) return earlyWorker;
   const canvas = document.getElementById('gl');
-  if (!canvas || !openGL(canvas)) return null;
+  if (!canvas) return null;
+  hasGL = !!openGL(canvas);
+  if (!hasGL) {
+    // No hardware WebGL2: lift the opening immediately without downloading island.js or spawning a worker
+    showPlain();
+    return null;
+  }
   try {
     const worker = new Worker(new URL('../lib/island/worldWorker.js', import.meta.url));
     const slot = { worker, failed: false };
@@ -40,7 +47,11 @@ if (typeof window !== 'undefined') {
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', primeWorker, { once: true });
   else primeWorker();
 }
-const startIsland = () => (starting ??= import('../lib/island/island').then((m) => m.startIsland(primeWorker())));
+const startIsland = () => {
+  const worker = primeWorker();
+  if (hasGL === false) return null;
+  return (starting ??= import('../lib/island/island').then((m) => m.startIsland(worker)));
+};
 
 /* Everything around the page: header, island and controls. It stays put while sections come and go. */
 export default function SiteShell({ children, standalone = false }) {
@@ -88,7 +99,15 @@ export default function SiteShell({ children, standalone = false }) {
       for (const { key } of SECTIONS) router.prefetch(`/${key}`);
       router.prefetch('/');
     };
-    startIsland().then(
+    const boot = startIsland();
+    if (!boot) {
+      showPlain(true); // wire #lamp after React hydration so SSR markup never mismatches
+      warm();
+      return () => {
+        alive = false;
+      };
+    }
+    boot.then(
       (it) => {
         if (!alive) return;
         island.current = it;

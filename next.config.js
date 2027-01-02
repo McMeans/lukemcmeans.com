@@ -12,6 +12,10 @@ const nextConfig = {
   distDir: process.env.NEXT_DIST_DIR || '.next',
   // The season button and ?holiday= work everywhere but on the production site (see lib/preview.js).
   env: { NEXT_PUBLIC_PREVIEW: process.env.VERCEL_ENV === 'production' ? '' : '1' },
+  experimental: {
+    // Inline the small (~8 KB gz) global stylesheet to remove the sole render-blocking CSS request
+    inlineCss: true,
+  },
   webpack(config, { isServer }) {
     if (!isServer && config.optimization?.splitChunks) {
       // Keep Web Worker entry chunks self-contained so the worker never stalls on a serial importScripts() round-trip

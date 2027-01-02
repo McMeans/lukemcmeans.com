@@ -20,6 +20,13 @@ const withSoftwareGL = (page) =>
 for (const [name, without] of [['without WebGL', withoutGL], ['on a computer with no graphics card', withSoftwareGL]]) {
   test(`${name} home lists the projects and sections are pages of their own`, async ({ page }) => {
     await without(page);
+    const islandRequests = [];
+    await page.route(/\/_next\/static\/chunks\/.*\.js/, async (route) => {
+      const response = await route.fetch();
+      const body = await response.text();
+      if (body.includes('gl_Position')) islandRequests.push(route.request().url());
+      await route.fulfill({ response, body });
+    });
     await page.addInitScript(() => {
       const Real = window.Worker;
       window.__workers = 0;
@@ -33,6 +40,7 @@ for (const [name, without] of [['without WebGL', withoutGL], ['on a computer wit
     await page.goto('/');
     await expect(page.locator('#gl')).toBeHidden();
     expect(await page.evaluate(() => window.__workers)).toBe(0);
+    expect(islandRequests).toEqual([]);
     await page.locator('#home').getByRole('link', { name: /Loggd/ }).click();
     await expect(page).toHaveURL(/\/projects#proj-loggd$/);
     await expect(page.locator('#proj-loggd')).toBeInViewport();
@@ -49,9 +57,15 @@ test('without WebGL day and night still change the page', async ({ page }) => {
   const colour = () => page.evaluate(() => getComputedStyle(document.documentElement).backgroundColor);
   await expect(page.getByRole('button', { name: 'Switch to nighttime' })).toBeVisible();
   const day = await colour();
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await expect(html(page)).toHaveClass(/night/);
+  await page.emulateMedia({ colorScheme: 'light' });
+  await expect(html(page)).not.toHaveClass(/night/);
   await page.getByRole('button', { name: 'Switch to nighttime' }).click();
   await expect(html(page)).toHaveClass(/night/);
   await expect.poll(colour).not.toBe(day);
+  await page.getByRole('button', { name: 'Switch to daytime' }).click();
+  await expect(html(page)).not.toHaveClass(/night/);
 });
 
 for (const [name, without] of [['without WebGL', withoutGL], ['with software rendering', withSoftwareGL]]) {
